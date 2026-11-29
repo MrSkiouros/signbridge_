@@ -65,7 +65,8 @@ export async function importVideo(file, { mirror = false, fps = 12, leftHanded =
   const video = document.createElement('video');
   video.muted = true; video.playsInline = true;
   video.src = URL.createObjectURL(file);
-  await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('Το βίντεο δεν διαβάζεται.')); });
+  await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('Το βίντεο δεν διαβάζεται (μορφή/codec ' + (video.error?.code === 4 ? 'που δεν υποστηρίζεται' : 'με σφάλμα ' + (video.error?.code || '?')) + ')')); });
+  if (!video.videoWidth) throw new Error('Το βίντεο δεν διαβάζεται (ο browser δεν αποκωδικοποιεί την εικόνα του, π.χ. HEVC/H.265)');
   const aspect = video.videoWidth / video.videoHeight;
   const dur = video.duration;
   let last = null;

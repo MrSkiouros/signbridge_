@@ -1419,7 +1419,8 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
     const todo = gRows.filter((r) => gFind(r.path) && (!flt || r.glosses.join(' ').toLowerCase().includes(flt) || r.sentence.toLowerCase().includes(flt))).slice(0, max);
     const prog = $('#gProg');
     gStop = false; prog.hidden = false; $('#gGo').disabled = true; $('#gStop').disabled = false;
-    let signs = 0, phrases = 0, failed = 0;
+    let signs = 0, phrases = 0, failed = 0, dup = 0;
+    const why = new Map(); let firstBad = '';
     for (let i = 0; i < todo.length && !gStop; i++) {
       const r = todo[i];
       gStatus.textContent = `${i + 1}/${todo.length}: ${r.glosses.join(' ') || r.sentence || r.path}`;
@@ -1437,13 +1438,22 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
           custom = custom.filter((c) => c.phrase !== r.sentence).concat([{ phrase: r.sentence, entry }]);
           saveClip('p:' + r.sentence, frames.clip);
           phrases++;
-        }
+        } else dup++;
         saveCustom();
-      } catch { failed++; }
+      } catch (err) {
+        failed++;
+        const m = String(err?.message || err || 'άγνωστο σφάλμα');
+        why.set(m, (why.get(m) || 0) + 1); firstBad ||= r.path;
+        console.warn('import failed', r.path, err);
+      }
     }
     prog.hidden = true; $('#gGo').disabled = false; $('#gStop').disabled = true;
     renderLearnGrid(); updateLibPill();
-    gStatus.textContent = `Τέλος: ${signs} νοήματα και ${phrases} φράσεις από το dataset${failed ? `, ${failed} απέτυχαν` : ''}. Οι φράσεις παίζουν όταν ειπωθεί σχεδόν η ίδια πρόταση (στη λειτουργία «Ανά πρόταση» ή με γραπτό κείμενο).`;
+    // say WHY videos failed (codec, no person found, …) instead of only how many
+    const reasons = [...why].sort((a, b) => b[1] - a[1]).map(([m, n]) => `«${m}» (${n})`).join(' · ');
+    const codecHint = [...why.keys()].some((m) => /διαβάζεται|decode|format|supported/i.test(m))
+      ? ' Ο browser δεν μπορεί να διαβάσει αυτή τη μορφή βίντεο (συνήθως HEVC/H.265 από κινητό). Μετάτρεψέ τα σε H.264 με το tools/gslw_convert.sh και ξαναδοκίμασε.' : '';
+    gStatus.textContent = `Τέλος: ${signs} νοήματα και ${phrases} φράσεις από το dataset${dup ? `, ${dup} ήδη υπήρχαν` : ''}${failed ? `, ${failed} απέτυχαν. Αιτία: ${reasons}. Πρώτο: ${firstBad}.${codecHint}` : '.'} Τα βίντεο του GSLW είναι κυρίως ολόκληρες προτάσεις, γι' αυτό γίνονται «φράσεις»: παίζουν όταν ειπωθεί σχεδόν η ίδια πρόταση.`;
   });
   $('#gStop').addEventListener('click', () => (gStop = true));
   function updateLibPill() {
