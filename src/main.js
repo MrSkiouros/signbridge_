@@ -139,7 +139,7 @@ import { loadNeural, speakNeural, neural, phonemize, synth } from './neuralvoice
     if (S.vibrate !== false && navigator.vibrate) navigator.vibrate([220, 120, 220, 120, 420]);
     if (S.flash !== false) { const st = $('#stage'); st.classList.remove('name-flash'); void st.offsetWidth; st.classList.add('name-flash'); }
     clearTimeout(nameT);
-    if (!(S.needs || []).some((x) => x === 'motor' || x === 'calm')) nameT = setTimeout(() => { box.hidden = true; }, 7000);
+    // stays until dismissed: nothing disappears on a timer (WCAG 2.2.1)
   }
   $('#nameAlert').addEventListener('click', () => { $('#nameAlert').hidden = true; });
 
@@ -517,7 +517,7 @@ body.big{--fs:28px}body.dark{background:#000;color:#fff}body.dark a{color:#ffd54
 button{font:inherit;font-size:.8em;padding:.4em .8em;min-height:44px;border:2px solid currentColor;border-radius:.5em;background:transparent;color:inherit;cursor:pointer}
 button[aria-pressed=true]{background:currentColor}button[aria-pressed=true] span{filter:invert(1)}
 time{font-variant-numeric:tabular-nums;opacity:.7;margin-inline-end:.5em}.mark{font-weight:700}li{margin:.3em 0}</style></head><body>
-<nav class="tools" aria-label="Εμφάνιση"><button aria-pressed="false" data-c="big"><span>Μεγάλα γράμματα</span></button><button aria-pressed="false" data-c="dark"><span>Υψηλή αντίθεση</span></button><button aria-pressed="false" data-c="space"><span>Αραιό κείμενο</span></button><button id="rd"><span>🔊 Διάβασέ το</span></button><button id="st"><span>■ Σταμάτα</span></button></nav>
+<nav class="tools" aria-label="Εμφάνιση"><button aria-pressed="false" data-c="big"><span>Μεγάλα γράμματα</span></button><button aria-pressed="false" data-c="dark"><span>Υψηλή αντίθεση</span></button><button aria-pressed="false" data-c="space"><span>Αραιό κείμενο</span></button><button id="rd"><span>Διάβασέ το</span></button><button id="st"><span>■ Σταμάτα</span></button></nav>
 <main><h1>${esc(lecName())}</h1><p>${dateStr()} · διάρκεια ${mmss(lecNow())} · σημειώσεις από τη ζωντανή απομαγνητοφώνηση (μπορεί να έχει λάθη)</p>
 ${marked.length ? `<h2>Τα σημαντικά</h2><ul>${marked.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ul>` : ''}
 ${lec.terms.length ? `<h2>Όροι του μαθήματος</h2><ul>${lec.terms.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
@@ -1495,14 +1495,16 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
   // plus CSS adaptations through data-need-* on <html>. Conflicts are resolved so both people are served:
   // Deaf + calm → the name alert stays, but as a steady highlight + vibration instead of flashing.
   const NEEDS = [
-    { id: 'deaf', ico: '🧏', name: 'Κωφός ή βαρήκοος', what: 'Νοήματα και υπότιτλοι, δόνηση στις ειδοποιήσεις', set: { vibrate: true, flash: true, nameAlert: true } },
-    { id: 'colour', ico: '🎨', name: 'Δυσχρωματοψία', what: 'Ασφαλή χρώματα, ποτέ μόνο χρώμα για πληροφορία', set: {} },
-    { id: 'calm', ico: '🧠', name: 'ΔΕΠΥ, αυτισμός, δυσλεξία', what: 'Ήρεμη οθόνη, χωρίς κίνηση και αναβοσβήσματα, εύκολο διάβασμα', set: { motion: 'off', spacing: true } },
-    { id: 'blind', ico: '🦯', name: 'Τυφλός (αναγνώστης οθόνης)', what: 'Ήχοι και δόνηση για κάθε ενέργεια, το κινητό διαβάζει φωναχτά τον Κωφό', set: {} },
-    { id: 'vision', ico: '👁', name: 'Χαμηλή όραση', what: 'Μεγάλα γράμματα, υψηλή αντίθεση', set: { theme: 'contrast', textSize: 24, capScale: 1.8 } },
-    { id: 'motor', ico: '✋', name: 'Δυσκολία στις κινήσεις', what: 'Μεγάλα κουμπιά, χωρίς χρονικά όρια', set: {} },
+    { id: 'deaf', ico: '', name: 'Κωφός ή βαρήκοος', what: 'Νοήματα και υπότιτλοι, δόνηση στις ειδοποιήσεις', set: { vibrate: true, flash: true, nameAlert: true } },
+    { id: 'colour', ico: '', name: 'Δυσχρωματοψία', what: 'Ασφαλή χρώματα, ποτέ μόνο χρώμα για πληροφορία', set: {} },
+    { id: 'calm', ico: '', name: 'ΔΕΠΥ, αυτισμός, δυσλεξία', what: 'Ήρεμη οθόνη, χωρίς κίνηση και αναβοσβήσματα, εύκολο διάβασμα', set: { motion: 'off', spacing: true } },
+    { id: 'blind', ico: '', name: 'Τυφλός (αναγνώστης οθόνης)', what: 'Ήχοι και δόνηση για κάθε ενέργεια, το κινητό διαβάζει φωναχτά τον Κωφό', set: {} },
+    { id: 'vision', ico: '', name: 'Χαμηλή όραση', what: 'Μεγάλα γράμματα, υψηλή αντίθεση', set: { theme: 'contrast', textSize: 24, capScale: 1.8 } },
+    { id: 'motor', ico: '', name: 'Δυσκολία στις κινήσεις', what: 'Μεγάλα κουμπιά, χωρίς χρονικά όρια', set: {} },
   ];
-  S.needs = S.needs || [];
+  // Accessibility is built in, not a menu: colour-blind-safe colours and screen-reader-friendly
+  // behaviour (sounds for the microphone, no live text read over the conversation) are always on.
+  S.needs = ['colour', 'blind'];
   S.needSaved = S.needSaved || {};
   const hasNeed = (id) => S.needs.includes(id);
   function applyNeeds() {
@@ -1635,7 +1637,7 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
   function camStop() {
     camRun = false; document.body.dataset.signing = 'off';
     camStream?.getTracks().forEach((t) => t.stop()); camStream = null;
-    $('#camStart').textContent = '📷 Άνοιξε κάμερα'; camState('Η κάμερα είναι κλειστή'); segm.reset();
+    $('#camStart').textContent = 'Άνοιξε κάμερα'; camState('Η κάμερα είναι κλειστή'); segm.reset();
   }
   function renderSignGrid() {
     const g = $('#signGrid'); g.textContent = '';

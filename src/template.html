@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignBridge</title>
-<meta name="theme-color" content="#3d2350">
+<meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161318" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
@@ -25,16 +25,18 @@ try{const s=JSON.parse(localStorage.getItem('noima.settings')||'{}');const r=doc
    COLOUR plum (dominant), white/near-black ground, coral accent for "live" states only
    TYPE   Commissioner (full Greek support); LAYOUT avatar left / transcript right, stacked on phones */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f7f6f8,#131016);--panel:light-dark(#ffffff,#1e1923);--ink:light-dark(#1d1622,#f2edf5);
-  --muted:light-dark(#5a5062,#b9afc2);--line:light-dark(#e3dde7,#3a3142);--plum:light-dark(#3d2350,#c9a9e0);
-  --plum-ink:light-dark(#ffffff,#1d1622);--plum-bg:light-dark(#3d2350,#c9a9e0);--soft:light-dark(#efe8f3,#2a2231);
-  --accent:light-dark(#c7361b,#ff8a6e);--accent-bg:light-dark(#c7361b,#ff8a6e);--accent-ink:light-dark(#ffffff,#1d1622);
-  --hl:light-dark(#ffe2d9,#5a2a20);--stage1:light-dark(#efe7f4,#2a2032);--stage2:light-dark(#fbf9fc,#17121a);
-  --focus:light-dark(#1d1622,#ffffff);--ctl:light-dark(#857a8e,#857890);--radius:14px}
+  /* SignBridge palette (from the logo): plum #553C51, slate blue #7889AB, paper #F2F1EC */
+  --bg:light-dark(#f2f1ec,#161318);--panel:light-dark(#ffffff,#211c23);--ink:light-dark(#2b2029,#f2eef1);
+  --muted:light-dark(#5e5260,#bcb2bb);--line:light-dark(#ddd8d2,#3b333d);--plum:light-dark(#553c51,#e2cedc);
+  --plum-ink:light-dark(#ffffff,#211c23);--plum-bg:light-dark(#553c51,#e2cedc);--soft:light-dark(#ebe6e9,#2c252e);
+  --accent:light-dark(#4c5f8a,#a9b8d8);--accent-bg:light-dark(#4c5f8a,#a9b8d8);--accent-ink:light-dark(#ffffff,#161318);
+  --hl:light-dark(#dfe5f1,#33405a);--stage1:light-dark(#e6e8f0,#272130);--stage2:light-dark(#fbfaf7,#19151b);
+  --brand-plum:light-dark(#553c51,#e2cedc);--brand-blue:light-dark(#6f82a8,#a9b8d8);
+  --focus:light-dark(#2b2029,#ffffff);--ctl:light-dark(#857a84,#8a808c);--radius:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=contrast]{color-scheme:dark;--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--line:#fff;--plum:#ffd400;--plum-bg:#ffd400;--plum-ink:#000;
-  --soft:#1a1a1a;--accent:#ffd400;--accent-bg:#ffd400;--accent-ink:#000;--hl:#ffd400;--stage1:#000;--stage2:#000;--focus:#ffd400;--ctl:#fff}
-:root[data-theme=contrast] .w.now{color:#000}
+  --soft:#1a1a1a;--brand-plum:#fff;--brand-blue:#ffd400;--accent:#ffd400;--accent-bg:#ffd400;--accent-ink:#000;--hl:#ffd400;--stage1:#000;--stage2:#000;--focus:#ffd400;--ctl:#fff}
+:root[data-theme=contrast] .w.now,:root[data-theme=contrast] .strip span.now{color:#000}
 *{box-sizing:border-box;min-width:0}
 html{font-size:18px}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Commissioner,"Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
@@ -46,12 +48,19 @@ button,input,select{font:inherit;color:inherit}
 .btn:hover{border-color:var(--plum)}
 .btn.primary{background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg)}
 .btn svg{width:22px;height:22px;flex:none}
-header{display:flex;align-items:center;gap:1rem;padding:.6rem max(3vw,14px);background:var(--plum-bg);color:var(--plum-ink);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.35rem;margin:0}
-.logo svg{width:34px;height:34px}
-nav[role=tablist]{display:flex;gap:.25rem;background:color-mix(in srgb,var(--plum-ink) 14%,transparent);padding:4px;border-radius:999px;margin-inline-start:auto}
+header{display:flex;align-items:center;gap:1rem;padding:.6rem max(3vw,14px);background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.logo .b1{color:var(--brand-plum)}.logo .b2{color:var(--brand-blue)}
+/* the logo mark: two transparent masks coloured by the theme (works in light, dark and high contrast) */
+.brandmark{position:relative;display:inline-block;height:34px;aspect-ratio:480/159;flex:none}
+.brandmark i{position:absolute;inset:0;background:var(--brand-plum);-webkit-mask:url(icons/mark-plum.png) center/contain no-repeat;mask:url(icons/mark-plum.png) center/contain no-repeat}
+.brandmark i+i{background:var(--brand-blue);-webkit-mask-image:url(icons/mark-blue.png);mask-image:url(icons/mark-blue.png)}
+.brandlogo{position:relative;display:block;width:min(260px,70%);aspect-ratio:720/346;margin:0 auto .5rem}
+.brandlogo i{position:absolute;inset:0;background:var(--brand-plum);-webkit-mask:url(icons/logo-plum.png) center/contain no-repeat;mask:url(icons/logo-plum.png) center/contain no-repeat}
+.brandlogo i+i{background:var(--brand-blue);-webkit-mask-image:url(icons/logo-blue.png);mask-image:url(icons/logo-blue.png)}
+nav[role=tablist]{display:flex;gap:.25rem;background:var(--soft);padding:4px;border-radius:999px;margin-inline-start:auto}
 nav[role=tablist] button{min-height:44px;border:0;border-radius:999px;padding:.35rem 1rem;background:transparent;color:inherit;font-weight:600;cursor:pointer}
-nav[role=tablist] button[aria-selected=true]{background:var(--plum-ink);color:var(--plum-bg)}
+nav[role=tablist] button[aria-selected=true]{background:var(--plum-bg);color:var(--plum-ink)}
 header .icon + .icon{margin-inline-start:-.5rem}header .icon{min-width:48px;min-height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
 header .icon svg{width:24px;height:24px}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(12px,2vw,24px) max(3vw,14px);max-width:1400px;width:100%;margin:0 auto}
@@ -321,8 +330,8 @@ body[data-view=signs] .transcript{font-size:1.1rem}
 .noise-float{display:none}
 .viewdlg{width:min(620px,96vw)}
 .view-choices{display:grid;gap:.6rem}
-.view-choices .btn{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.8rem;text-align:left;height:auto;padding:.8rem 1rem}
-.view-choices .vc-ico{grid-row:1/3;font-size:1.8rem;align-self:center}
+.view-choices .btn{display:grid;grid-template-columns:1fr;row-gap:.2rem;justify-items:start;text-align:left;height:auto;min-height:56px;padding:.75rem 1.1rem;border-radius:16px;white-space:normal}
+.view-choices .btn b{font-size:1.02rem}
 .view-choices small{font-weight:400;color:var(--muted)}
 @media (max-width:860px){body[data-view=captions]:not([data-mode=learn]) .stage{position:relative;right:auto;bottom:auto;width:auto;height:24vh;box-shadow:none;z-index:auto}}
 
@@ -375,7 +384,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 <body data-mode="talk">
 <a class="skip" href="#transcript">Πήγαινε στη συζήτηση</a>
 <header>
-  <h1 class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor" opacity=".15"/><path d="M14 29c-2-3-3-6-3-9l.2-6.5a1.6 1.6 0 0 1 3.2 0V19m0-7.5V9.6a1.6 1.6 0 0 1 3.2 0V18m0-8.2V8.4a1.6 1.6 0 0 1 3.2 0V18m0-7.6a1.6 1.6 0 0 1 3.2 0V21l1.8-2.6a1.7 1.7 0 0 1 2.8 1.9L24.5 28c-1 1.5-2.6 2.4-4.4 2.4H18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>SignBridge</h1>
+  <h1 class="logo"><span class="brandmark" aria-hidden="true"><i></i><i></i></span><span><span class="b1">Sign</span><span class="b2">Bridge</span></span></h1>
   <nav role="tablist" aria-label="Λειτουργία">
     <button role="tab" id="tab-talk" aria-selected="true" data-mode="talk">Συζήτηση</button>
     <button role="tab" id="tab-group" aria-selected="false" data-mode="group">Παρέα</button>
@@ -392,7 +401,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
     <figure class="orig-clip" id="origClip" hidden><canvas id="origCanvas" role="img" aria-label="Αρχικό βίντεο νοηματιστή"></canvas><figcaption>Αρχικό βίντεο</figcaption></figure>
     <div class="gloss-now" id="glossNow" aria-live="polite" hidden><small>Νόημα τώρα</small><span id="glossText">—</span></div>
     <div class="letter" id="letter" aria-hidden="true"></div>
-    <button type="button" class="name-alert" id="nameAlert" hidden><b>👋 Σε λένε!</b><span id="nameAlertText"></span><small>Πάτα για να κλείσει</small></button>
+    <button type="button" class="name-alert" id="nameAlert" hidden><b>Σε λένε!</b><span id="nameAlertText"></span><small>Πάτα για να κλείσει</small></button>
     <div class="sr" role="alert" id="nameAlertSr"></div>
     <button type="button" class="btn skip-now" id="skipNow" hidden>Πήγαινε στο τώρα</button>
     <div class="stage-foot">
@@ -423,7 +432,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
           <button type="button" class="btn primary" id="lecStart">▶ Ξεκίνα διάλεξη</button>
           <button type="button" class="btn" id="lecMark" disabled>★ Σημαντικό</button>
           <button type="button" class="btn" id="lecTermBtn" disabled>+ Όρος</button>
-          <button type="button" class="btn" id="lecNotes">📄 Σημειώσεις &amp; εξαγωγή</button>
+          <button type="button" class="btn" id="lecNotes">Σημειώσεις &amp; εξαγωγή</button>
         </div>
         <label class="sw"><input type="checkbox" id="lecFollow" checked>Το avatar μένει πάντα στο τώρα (πηδάει όσα έμειναν πίσω)</label>
         <div class="lec-terms" id="lecTerms" role="group" aria-label="Όροι μαθήματος"></div>
@@ -431,7 +440,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       </section>
       <div class="transcript" id="transcript" aria-live="polite" aria-relevant="additions text" tabindex="0" aria-label="Απομαγνητοφώνηση">
         <div class="empty" id="empty">
-          <p style="margin:0 0 .5rem;font-size:1.15rem">Πάτα <b>🎤 Άκου</b> και άφησε τον άλλον να μιλήσει.</p><p class="lbl">Ή δοκίμασε:</p>
+          <p style="margin:0 0 .5rem;font-size:1.15rem">Πάτα <b>Άκου</b> και άφησε τον άλλον να μιλήσει.</p><p class="lbl">Ή δοκίμασε:</p>
           <div id="samples"></div>
         </div>
       </div>
@@ -461,12 +470,12 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
       <span id="micLabel">Άκου</span></button>
     <p class="status" id="micStatus" role="status">Το μικρόφωνο είναι κλειστό.</p>
-    <button type="button" class="btn primary reply-toggle" id="replyToggle" aria-keyshortcuts="Alt+R" aria-expanded="false" aria-controls="replyPanel"><span aria-hidden="true">✋</span><span>Απαντώ</span></button>
+    <button type="button" class="btn primary reply-toggle" id="replyToggle" aria-keyshortcuts="Alt+R" aria-expanded="false" aria-controls="replyPanel"><span aria-hidden="true"></span><span>Απαντώ</span></button>
   </div>
   <div class="reply" id="replyPanel" hidden>
-    <div class="reply-tools"><button type="button" class="btn" id="signBtn" aria-haspopup="dialog">🤟 Με νοήματα</button><button type="button" class="btn" id="introBtn" aria-haspopup="dialog">👋 Σύσταση</button><button type="button" class="btn" id="talkBtn" aria-haspopup="dialog" hidden>⌨ Γράφοντας</button></div>
+    <div class="reply-tools"><button type="button" class="btn" id="signBtn" aria-haspopup="dialog">Με νοήματα</button><button type="button" class="btn" id="introBtn" aria-haspopup="dialog">Σύσταση</button><button type="button" class="btn" id="talkBtn" aria-haspopup="dialog" hidden>⌨ Γράφοντας</button></div>
     <div class="replies" id="replies" role="group" aria-label="Γρήγορες απαντήσεις"></div>
-    <form class="field" id="replyForm"><label class="sr" for="replyIn">Η απάντησή σου, το κινητό τη λέει φωναχτά</label><input id="replyIn" placeholder="Γράψε και το κινητό το λέει…" autocomplete="off"><button class="btn primary" type="submit">🔊 Πες το</button></form>
+    <form class="field" id="replyForm"><label class="sr" for="replyIn">Η απάντησή σου, το κινητό τη λέει φωναχτά</label><input id="replyIn" placeholder="Γράψε και το κινητό το λέει…" autocomplete="off"><button class="btn primary" type="submit">Πες το</button></form>
     <details class="typealt"><summary>Ο άλλος δεν μπορεί να μιλήσει; Να γράψει εδώ</summary>
       <form class="field" id="typeForm"><label class="sr" for="typeIn">Κείμενο του συνομιλητή</label><input id="typeIn" placeholder="Γράφει ο συνομιλητής…" autocomplete="off"><button class="btn" type="submit">Νοήματα</button></form>
     </details>
@@ -476,13 +485,12 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introHello" hidden>
   <div class="intro-in">
     <div class="intro-lang" role="group" aria-label="Γλώσσα κάρτας"><button type="button" class="chip" data-lang="el" aria-pressed="true">Ελληνικά</button><button type="button" class="chip" data-lang="en" aria-pressed="false">English</button></div>
-    <p class="intro-hand" aria-hidden="true">👋</p>
     <h2 id="introHello"></h2>
     <p class="intro-body" id="introBody"></p>
     <ul class="intro-tips" id="introTips"></ul>
     <p class="intro-priv" id="introPriv"></p>
     <div class="intro-actions">
-      <button type="button" class="btn" id="introSpeak">🔊 <span>Πες το φωναχτά</span></button>
+      <button type="button" class="btn" id="introSpeak"><span>Πες το φωναχτά</span></button>
       <button type="button" class="btn" id="introFlip" aria-pressed="false">↻ <span>Γύρνα την οθόνη</span></button>
       <button type="button" class="btn primary" id="introGo">Εντάξει, ξεκινάμε</button>
     </div>
@@ -501,9 +509,9 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       <label class="sr" for="talkIn">Τι θέλεις να πεις</label>
       <textarea id="talkIn" rows="3" placeholder="Γράψε εδώ…" autocomplete="off"></textarea>
       <div class="row">
-        <button type="submit" class="btn primary">🔊 Πες το</button>
+        <button type="submit" class="btn primary">Πες το</button>
         <button type="button" class="btn" id="talkBig">Δείξε το μεγάλα</button>
-        <button type="button" class="btn" id="talkSave">☆ Αποθήκευσε φράση</button>
+        <button type="button" class="btn" id="talkSave">Αποθήκευσε φράση</button>
       </div>
       <label class="sw"><input type="checkbox" id="talkAuto">Πες το με το Enter (Shift+Enter για νέα γραμμή)</label>
     </form>
@@ -528,14 +536,13 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 
 <dialog id="viewDlg" class="viewdlg" aria-labelledby="viewDlgTitle">
   <div class="dlg">
-    <h2 id="viewDlgTitle">Ας τη φτιάξουμε για σένα</h2>
-    <h3 class="step">1. Τι σε βοηθάει; <small>Διάλεξε όσα ισχύουν, συνδυάζονται.</small></h3>
-    <div class="needs" role="group" aria-label="Τι με βοηθάει"></div>
-    <h3 class="step">2. Πώς θέλεις να βλέπεις τη συζήτηση;</h3>
+    <span class="brandlogo" role="img" aria-label="SignBridge"><i></i><i></i></span>
+    <h2 id="viewDlgTitle">Καλώς ήρθες στο SignBridge</h2>
+    <h3 class="step">Πώς θέλεις να βλέπεις τη συζήτηση;</h3>
     <div class="view-choices">
-      <button type="button" class="btn" data-view="both"><span class="vc-ico" aria-hidden="true">🤟💬</span><b>Νοήματα και υπότιτλοι (προτείνεται)</b><small>Avatar ΕΝΓ και ζωντανό κείμενο δίπλα-δίπλα.</small></button>
-      <button type="button" class="btn" data-view="signs"><span class="vc-ico" aria-hidden="true">🤟</span><b>Μόνο νοήματα</b><small>Μεγάλο avatar ΕΝΓ, με μικρό κείμενο από κάτω.</small></button>
-      <button type="button" class="btn" data-view="captions"><span class="vc-ico" aria-hidden="true">💬</span><b>Μόνο υπότιτλοι</b><small>Μεγάλο κείμενο, για όσους δεν χρησιμοποιούν ΕΝΓ (π.χ. βαρήκοοι με ακουστικά).</small></button>
+      <button type="button" class="btn" data-view="both"><b>Νοήματα και υπότιτλοι (προτείνεται)</b><small>Avatar ΕΝΓ και ζωντανό κείμενο δίπλα-δίπλα.</small></button>
+      <button type="button" class="btn" data-view="signs"><b>Μόνο νοήματα</b><small>Μεγάλο avatar ΕΝΓ, με μικρό κείμενο από κάτω.</small></button>
+      <button type="button" class="btn" data-view="captions"><b>Μόνο υπότιτλοι</b><small>Μεγάλο κείμενο, για όσους δεν χρησιμοποιούν ΕΝΓ (π.χ. βαρήκοοι με ακουστικά).</small></button>
     </div>
     <p class="note">Το avatar δεν αντικαθιστά διερμηνέα ΕΝΓ: είναι για καθημερινές στιγμές όπου διερμηνέας δεν υπάρχει.</p>
   </div>
@@ -544,7 +551,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 <dialog id="signDlg" class="signdlg" aria-labelledby="signDlgTitle">
   <div class="dlg">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <h2 id="signDlgTitle">🤟 Απαντάω με νοήματα</h2>
+      <h2 id="signDlgTitle">Απαντάω με νοήματα</h2>
       <button type="button" class="btn" id="signClose">Κλείσιμο</button>
     </div>
     <div class="tabs" role="tablist" aria-label="Νοήματα">
@@ -557,21 +564,21 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       <div class="cam-state" id="camState" role="status">Πάτα «Άνοιξε κάμερα»</div>
       <div class="cam-count" id="camCount" aria-hidden="true"></div>
     </div>
-    <div class="row"><button type="button" class="btn primary" id="camStart">📷 Άνοιξε κάμερα</button>
+    <div class="row"><button type="button" class="btn primary" id="camStart">Άνοιξε κάμερα</button>
       <label class="sw"><input type="checkbox" id="signAuto">Πες το μόνο του, μετά από παύση 2″</label></div>
     <section id="signUse">
       <p class="lbl">Τι κατάλαβα</p>
       <div class="sign-chips" id="signChips" aria-live="polite"></div>
       <label class="lbl" for="signText">Θα ειπωθεί (μπορείς να το διορθώσεις)</label>
       <input id="signText" class="txt sign-text" autocomplete="off">
-      <div class="row"><button type="button" class="btn primary" id="signSpeak">🔊 Πες το</button><button type="button" class="btn" id="signBig">Δείξε το μεγάλα</button><button type="button" class="btn" id="signClear">Καθάρισε</button></div>
+      <div class="row"><button type="button" class="btn primary" id="signSpeak">Πες το</button><button type="button" class="btn" id="signBig">Δείξε το μεγάλα</button><button type="button" class="btn" id="signClear">Καθάρισε</button></div>
       <p class="note" id="signHint">Κάνε ένα νόημα τη φορά: κράτα μια στιγμή ή κατέβασε τα χέρια ανάμεσα. Η εφαρμογή αναγνωρίζει μόνο νοήματα που έχει «διδαχτεί».</p>
     </section>
     <section id="signTeach" hidden>
       <p class="note">Διάλεξε νόημα και κάν' το μπροστά στην κάμερα όταν τελειώσει η αντίστροφη μέτρηση. 3 φορές το καθένα. Καλύτερα να το κάνει Κωφός/ή νοηματιστής/τρια της ομάδας. Δεν αποθηκεύεται βίντεο, μόνο σημεία των χεριών.</p>
       <div class="sign-grid" id="signGrid" role="group" aria-label="Λεξιλόγιο"></div>
       <div class="row"><input id="signNew" class="txt" placeholder="Νέο νόημα (π.χ. ΜΗΤΕΡΑ)" style="max-width:16rem"><button type="button" class="btn" id="signAdd">+ Πρόσθεσε</button></div>
-      <div class="row"><button type="button" class="btn" id="signExport">⬇ Εξαγωγή για την ομάδα</button><button type="button" class="btn" id="signImport">⬆ Εισαγωγή</button><input type="file" id="signImportFile" accept=".json" hidden></div>
+      <div class="row"><button type="button" class="btn" id="signExport">Εξαγωγή για την ομάδα</button><button type="button" class="btn" id="signImport">Εισαγωγή</button><input type="file" id="signImportFile" accept=".json" hidden></div>
     </section>
   </div>
 </dialog>
@@ -597,7 +604,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       <select id="micBoost" class="txt"><option value="0">Όχι (ο ήχος όπως τον δίνει ο browser)</option><option value="1.5">Ναι, ενίσχυση ×1,5</option><option value="2">Ναι, ενίσχυση ×2</option><option value="3">Ναι, ενίσχυση ×3 (μακρινές φωνές)</option></select>
       <p class="note">Κόβει χαμηλές βουές (κλιματιστικό) και δυναμώνει τις μακρινές φωνές. Κάνε το τεστ με και χωρίς, για να δεις ποιο είναι καλύτερο.</p>
     </div>
-    <div class="row"><button type="button" class="btn" id="micExport">⬇ Αρχείο για την ομάδα (.json)</button><button type="button" class="btn" id="micRecord">● Ηχογράφηση δείγματος 10″</button></div>
+    <div class="row"><button type="button" class="btn" id="micExport">Αρχείο για την ομάδα (.json)</button><button type="button" class="btn" id="micRecord">● Ηχογράφηση δείγματος 10″</button></div>
     <p class="note">Η ηχογράφηση δείγματος κατεβαίνει μόνο σε αυτή τη συσκευή. Κάν' την μόνο με τη συναίνεση όσων ακούγονται.</p>
   </div>
 </dialog>
@@ -609,7 +616,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
     <p class="note" id="noiseNums"></p>
     <ul id="noiseTips" class="noise-tips"></ul>
     <p class="note">Η μέτρηση είναι κατά προσέγγιση: κάθε κινητό έχει διαφορετικό μικρόφωνο.</p>
-    <div class="row"><button type="button" class="btn" id="noiseAgain">Μέτρησε ξανά</button><button type="button" class="btn" id="openMicTest">🎙 Έλεγχος μικροφώνου</button><button type="button" class="btn primary" id="noiseClose">Κλείσιμο</button></div>
+    <div class="row"><button type="button" class="btn" id="noiseAgain">Μέτρησε ξανά</button><button type="button" class="btn" id="openMicTest">Έλεγχος μικροφώνου</button><button type="button" class="btn primary" id="noiseClose">Κλείσιμο</button></div>
   </div>
 </dialog>
 
@@ -624,7 +631,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
       <button type="button" class="btn" data-fmt="txt"><b>Πλήρες κείμενο (.txt)</b><small>Όλη η απομαγνητοφώνηση με χρόνους.</small></button>
       <button type="button" class="btn" data-fmt="vtt"><b>Υπότιτλοι (.vtt)</b><small>Αν η διάλεξη έχει και βίντεο, για να μπουν υπότιτλοι.</small></button>
     </div>
-    <div class="row"><button type="button" class="btn" id="lecRead">🔊 Διάβασε τα σημαντικά</button><button type="button" class="btn" id="lecCopy">Αντιγραφή κειμένου</button><button type="button" class="btn danger" id="lecDelete">Σβήσε τη διάλεξη</button></div>
+    <div class="row"><button type="button" class="btn" id="lecRead">Διάβασε τα σημαντικά</button><button type="button" class="btn" id="lecCopy">Αντιγραφή κειμένου</button><button type="button" class="btn danger" id="lecDelete">Σβήσε τη διάλεξη</button></div>
     <p class="note">Η περίληψη «Εύκολη ανάγνωση» είναι απλή και αυτόματη, όχι AI. Braille και περίληψη με AI: στο roadmap.</p>
     <p class="status" id="lecStatus" role="status"></p>
   </div>
@@ -709,7 +716,7 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
     </details>
     <details><summary>Εξαγωγή / εισαγωγή λεξικού (JSON)</summary>
       <p class="note" style="margin:.5rem 0 0">Για να έρχεται το λεξικό ενσωματωμένο: κατέβασε το πακέτο και βάλ' το ως <code>pack/enl-pack.json</code> δίπλα στο <code>index.html</code>. Όποιος ανοίξει την εφαρμογή το έχει έτοιμο.</p>
-      <div class="row" style="margin-top:.5rem"><button class="btn primary" type="button" id="iDownload">⬇ Λήψη πακέτου για την εφαρμογή</button><button class="btn" type="button" id="iCopy">Αντιγραφή JSON</button><label class="btn">Εισαγωγή αρχείου<input type="file" id="iJson" accept="application/json" class="sr"></label></div>
+      <div class="row" style="margin-top:.5rem"><button class="btn primary" type="button" id="iDownload">Λήψη πακέτου για την εφαρμογή</button><button class="btn" type="button" id="iCopy">Αντιγραφή JSON</button><label class="btn">Εισαγωγή αρχείου<input type="file" id="iJson" accept="application/json" class="sr"></label></div>
     </details>
   </form>
 </dialog>
@@ -745,13 +752,9 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 <dialog id="settings" aria-labelledby="setTitle">
   <form method="dialog" id="setForm">
     <h2 id="setTitle">Ρυθμίσεις</h2>
-    <button type="button" class="btn primary" id="goLearn" style="width:100%;margin-bottom:.5rem">🤟 Μάθε νοήματα</button>
-    <button type="button" class="btn" id="goGsl" style="width:100%;margin-bottom:.75rem">📥 Εισαγωγή GSL / GSLW (dataset)</button>
-    <fieldset><legend>Τι με βοηθάει</legend>
-      <p class="note">Διάλεξε όσα ισχύουν. Συνδυάζονται, π.χ. Κωφός + δυσχρωματοψία + ΔΕΠΥ.</p>
-      <div class="needs" role="group" aria-label="Τι με βοηθάει"></div>
-    </fieldset>
-    <fieldset><legend>Εμφάνιση</legend>
+    <button type="button" class="btn primary" id="goLearn" style="width:100%;margin-bottom:.5rem">Μάθε νοήματα</button>
+    <button type="button" class="btn" id="goGsl" style="width:100%;margin-bottom:.75rem">Εισαγωγή GSL / GSLW (dataset)</button>
+        <fieldset><legend>Εμφάνιση</legend>
       <div class="opt" role="radiogroup" aria-label="Θέμα">
         <label><input type="radio" name="theme" value="system">Σύστημα</label>
         <label><input type="radio" name="theme" value="light">Φωτεινό</label>
@@ -791,15 +794,15 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
         <label><input type="radio" name="voiceEngine" value="neural">Φυσική ελληνική φωνή (AI)</label>
         <label><input type="radio" name="voiceEngine" value="device">Η φωνή του κινητού</label>
       </div>
-      <button type="button" class="btn" id="neuralTry">🔊 Κατέβασε και δοκίμασε τη φυσική φωνή</button>
+      <button type="button" class="btn" id="neuralTry">Κατέβασε και δοκίμασε τη φυσική φωνή</button>
       <p class="note" id="neuralStatus" role="status">Μοντέλο Piper «rapunzelina» (άδεια MIT), τρέχει μέσα στο κινητό, χωρίς server. Κατεβαίνει μία φορά (περίπου 63 MB) και μετά δουλεύει και χωρίς internet. «Αυτόματα» = η φωνή του κινητού, ή η φυσική φωνή αν το κινητό δεν έχει ελληνικά.</p>
     </fieldset>
     <fieldset><legend>Μικρόφωνο</legend>
-      <button type="button" class="btn" id="settingsMicTest">🎙 Έλεγχος μικροφώνου</button>
+      <button type="button" class="btn" id="settingsMicTest">Έλεγχος μικροφώνου</button>
       <p class="note">Τεστ με 3 προτάσεις που μετράει πόσες λέξεις πιάνει σωστά, και αρχείο για την ομάδα ανάπτυξης.</p>
     </fieldset>
     <fieldset id="installSet"><legend>Εφαρμογή στο κινητό</legend>
-      <button type="button" class="btn primary" id="installBtn" hidden>📲 Εγκατάσταση στην αρχική οθόνη</button>
+      <button type="button" class="btn primary" id="installBtn" hidden>Εγκατάσταση στην αρχική οθόνη</button>
       <p class="note" id="installNote">Android (Chrome): μενού ⋮ → «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη». iPhone (Safari): Κοινοποίηση → «Προσθήκη σε Αφετηρία». Η εφαρμογή ανοίγει και χωρίς internet· η αναγνώριση φωνής θέλει σύνδεση.</p>
     </fieldset>
     <fieldset><legend>Σύσταση</legend>

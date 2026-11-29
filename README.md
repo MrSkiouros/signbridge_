@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="SignBridge" width="420"></p>
+
 # SignBridge
 
 Two-way conversation between Greek speech and **Greek Sign Language (ΕΝΓ)** on a phone, for Deaf people at the family table, with friends and in everyday situations (Dinner Table Syndrome). Hackathon prototype; the interface is in Greek.
@@ -5,7 +7,7 @@ Two-way conversation between Greek speech and **Greek Sign Language (ΕΝΓ)** o
 - **Speech → sign:** Greek speech is recognised, reordered into ΕΝΓ grammar (time first, negation and question words with facial grammar) and signed by a 3D avatar using motion from real Deaf signers (GSL / GSLW datasets). Captions are always shown; words without a validated sign are fingerspelled, never invented. The original signer's clip can be shown next to the avatar.
 - **Sign → speech:** the camera follows the hands with MediaPipe on the device, matches the sign with dynamic time warping (DTW) against stored examples, the Deaf user confirms the Greek sentence, and a neural voice (Piper) speaks it.
 - **Avatars:** Iris, John and Venture (made by the team, dark hair and clothes so the hands stand out) and two realistic Microsoft Rocketbox avatars, or your own VRM file.
-- **Accessible by design:** combinable needs (Deaf, colour-blind, calm/neurodivergent, blind, low vision, motor), WCAG 2.2 AA checked with axe.
+- **Accessible by design, for everyone:** colour-blind-safe colours (meaning never by colour alone), screen-reader friendly (sound cues, no live text read over the conversation), light / dark / high-contrast themes, adjustable text size, nothing disappears on a timer. Checked with axe against WCAG 2.2 AA.
 
 > SignBridge is **not an interpreter**. It is for informal, everyday conversations where no interpreter is present. For medical, legal or other important matters, use a qualified ΕΝΓ interpreter.
 
