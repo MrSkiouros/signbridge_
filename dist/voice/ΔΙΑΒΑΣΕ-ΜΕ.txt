@@ -1,0 +1,13 @@
+Φυσική ελληνική φωνή (AI): Piper «el_GR-rapunzelina-low» (άδεια MIT)
+
+Βάλε σε ΑΥΤΟΝ τον φάκελο (voice/) τα αρχεία με ΑΚΡΙΒΩΣ αυτά τα ονόματα:
+  el_GR-rapunzelina-low.onnx         (απαραίτητο, ~63 MB)
+  el_GR-rapunzelina-low.onnx.json    (προαιρετικό, ρυθμίσεις της φωνής)
+
+Πηγή:
+https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/el/el_GR/rapunzelina/low/el_GR-rapunzelina-low.onnx
+https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/el/el_GR/rapunzelina/low/el_GR-rapunzelina-low.onnx.json
+
+Όταν υπάρχει το .onnx εδώ, η εφαρμογή το φορτώνει μόνη της στην εκκίνηση και μιλάει
+με αυτή τη φωνή (χωρίς internet). Αν δεν υπάρχει, χρησιμοποιεί τη φωνή της συσκευής.
+Αν θες πάντα τη φωνή της συσκευής: Ρυθμίσεις → Φωνή → «Φωνή συσκευής».

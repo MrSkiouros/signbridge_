@@ -293,11 +293,12 @@ export function voicesFor(lang = 'el') {
 }
 import { speakNeural, stopNeural, neural } from './neuralvoice.js';
 // 'device' = the phone's own voice, 'neural' = our Greek Piper voice (falls back to the device voice if it fails)
-export const voicePref = { engine: 'auto' };
+// preferLocal: the team put the Piper model in voice/, so in 'auto' it is used even when the device has a Greek voice
+export const voicePref = { engine: 'auto', preferLocal: false };
 export function speak(text, opts = {}) {
   const { lang = 'el' } = opts;
   const greekDevice = hasGreekVoice();
-  const wantNeural = lang === 'el' && (voicePref.engine === 'neural' || (voicePref.engine === 'auto' && !greekDevice && neural.ready));
+  const wantNeural = lang === 'el' && (voicePref.engine === 'neural' || (voicePref.engine === 'auto' && neural.ready && (!greekDevice || voicePref.preferLocal)));
   if (wantNeural) return speakNeural(text, opts).then((ok) => ok || speakDevice(text, opts));
   return speakDevice(text, opts);
 }

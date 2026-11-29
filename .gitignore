@@ -19,3 +19,6 @@ __pycache__/
 # imported dataset packs (make your own, see dist/pack/ΔΙΑΒΑΣΕ-ΜΕ.txt)
 dist/pack/enl-pack.json
 dist/pack/clips/
+
+# the voice model (63 MB): put it in dist/voice/ yourself, see dist/voice/ΔΙΑΒΑΣΕ-ΜΕ.txt
+dist/voice/el_GR-rapunzelina-low.onnx

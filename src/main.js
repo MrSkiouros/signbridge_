@@ -24,6 +24,9 @@ import { loadNeural, speakNeural, neural, phonemize, synth } from './neuralvoice
   // one-time switch: the 3D (VRM) avatar is now the default for everyone
   if (!S.vrmDefault1) { S.avatarKind = 'vrm'; S.vrmDefault1 = true; }
   let neuralCached = false; try { neuralCached = localStorage.getItem('noima.neural') === '1'; } catch {}
+  // the voice model shipped with the app (voice/el_GR-rapunzelina-low.onnx): load it at start, no download
+  const localVoice = fetch('voice/el_GR-rapunzelina-low.onnx', { method: 'HEAD' }).then((r) => r.ok && +(r.headers.get('content-length') || 1e9) > 1e6).catch(() => null)
+    .then((ok) => { try { if (ok === null) return localStorage.getItem('noima.neuralLocal') === '1'; localStorage.setItem('noima.neuralLocal', ok ? '1' : '0'); } catch {} return !!ok; }); // offline: remember last answer
   const save = () => { try { localStorage.setItem('noima.settings', JSON.stringify(S)); } catch {} };
   const SKINS = ['#f6dcc8', '#eec19f', '#d9a27c', '#c98e6b', '#a86a45', '#8a5433', '#6b3e24', '#4a2a18'];
   const HAIRS = ['#1b1512', '#2a1c16', '#5a3a22', '#8b5a2b', '#c48a3f', '#e3c27a', '#b5b0a8', '#a33b2b', '#4b6cb7', '#7a2e4a'];
@@ -857,6 +860,10 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
     const r = document.documentElement;
     voicePref.engine = S.voiceEngine || 'auto';
     if (voicePref.engine !== 'device' && !neural.ready && neuralCached) loadNeural().catch(() => {});
+    localVoice.then((ok) => {
+      voicePref.preferLocal = ok;
+      if (ok && voicePref.engine !== 'device' && !neural.ready) loadNeural().then(() => { try { localStorage.setItem('noima.neural', '1'); } catch {} }).catch(() => {});
+    });
     if (S.theme === 'system') delete r.dataset.theme; else r.dataset.theme = S.theme;
     r.style.fontSize = S.textSize + 'px';
     if (S.spacing) r.dataset.spacing = 'wide'; else delete r.dataset.spacing;
