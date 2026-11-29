@@ -2,6 +2,8 @@
 
 # SignBridge
 
+**Demo (30 s):** [docs/demo.mp4](docs/demo.mp4): speech → sign and sign → speech.
+
 Two-way conversation between Greek speech and **Greek Sign Language (ΕΝΓ)** on a phone, for Deaf people at the family table, with friends and in everyday situations (Dinner Table Syndrome). Hackathon prototype; the interface is in Greek.
 
 - **Speech → sign:** Greek speech is recognised, reordered into ΕΝΓ grammar (time first, negation and question words with facial grammar) and signed by a 3D avatar using motion from real Deaf signers (GSL / GSLW datasets). Captions are always shown; words without a validated sign are fingerspelled, never invented. The original signer's clip can be shown next to the avatar.
