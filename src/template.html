@@ -696,10 +696,10 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
     <progress id="iProg" max="1" value="0" hidden></progress>
     <p class="status" id="iStatus" role="status"></p>
     <div class="row"><button class="btn primary" type="submit" id="iGo">Ανάλυση</button><button class="btn" type="button" id="iPreview" disabled>Δες το</button><button class="btn" type="button" id="iSave" disabled>Αποθήκευση</button><button class="btn" type="button" id="iClose">Κλείσιμο</button></div>
-    <details><summary>Μαζική εισαγωγή από GSL / GSLW (dataset)</summary>
+    <details id="bulkGsl"><summary>Μαζική εισαγωγή από GSL / GSLW (dataset)</summary>
       <div style="display:grid;gap:.6rem;margin-top:.5rem">
         <p class="note">1) Κατέβασε το <a href="https://zenodo.org/records/8047231">GSLW από το Zenodo</a> και αποσυμπίεσέ το (περίπου 23 GB). 2) Διάλεξε εδώ τον φάκελο. Δουλεύει και με το GSL, όπου κάθε βίντεο είναι φάκελος με εικόνες (καρέ). Βίντεο με ένα νόημα γίνονται νοήματα· βίντεο με ολόκληρη πρόταση γίνονται «φράσεις» που παίζουν όταν ειπωθεί η ίδια πρόταση.</p>
-        <label class="btn">Διάλεξε φάκελο GSLW<input type="file" id="gFolder" webkitdirectory multiple class="sr"></label>
+        <label class="btn">Διάλεξε φάκελο GSL / GSLW<input type="file" id="gFolder" webkitdirectory multiple class="sr"></label>
         <label>Πόσα βίντεο να αναλυθούν <input id="gMax" type="number" min="1" max="2000" value="40" class="tin"></label>
         <label>Μόνο όσα περιέχουν τη λέξη (gloss ή πρόταση, προαιρετικό) <input id="gFilter" class="tin" placeholder="π.χ. ΓΕΙΑ"></label>
         <div class="row"><button class="btn primary" type="button" id="gGo" disabled>Ξεκίνα</button><button class="btn" type="button" id="gStop" disabled>Σταμάτα</button></div>
@@ -745,11 +745,12 @@ body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
 <dialog id="settings" aria-labelledby="setTitle">
   <form method="dialog" id="setForm">
     <h2 id="setTitle">Ρυθμίσεις</h2>
+    <button type="button" class="btn primary" id="goLearn" style="width:100%;margin-bottom:.5rem">🤟 Μάθε νοήματα</button>
+    <button type="button" class="btn" id="goGsl" style="width:100%;margin-bottom:.75rem">📥 Εισαγωγή GSL / GSLW (dataset)</button>
     <fieldset><legend>Τι με βοηθάει</legend>
       <p class="note">Διάλεξε όσα ισχύουν. Συνδυάζονται, π.χ. Κωφός + δυσχρωματοψία + ΔΕΠΥ.</p>
       <div class="needs" role="group" aria-label="Τι με βοηθάει"></div>
     </fieldset>
-    <button type="button" class="btn primary" id="goLearn" style="width:100%;margin-bottom:.75rem">🤟 Μάθε νοήματα</button>
     <fieldset><legend>Εμφάνιση</legend>
       <div class="opt" role="radiogroup" aria-label="Θέμα">
         <label><input type="radio" name="theme" value="system">Σύστημα</label>

@@ -1455,6 +1455,11 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
     else if (k === 'KeyR') { e.preventDefault(); $('#replyToggle').click(); }
   });
   $('#goLearn').addEventListener('click', () => { $('#settings').close(); $('#tab-learn').click(); });
+  // straight to the dataset import (GSL / GSLW), already expanded
+  $('#goGsl').addEventListener('click', () => {
+    $('#settings').close(); $('#tab-learn').click(); $('#openImport').click();
+    const d = $('#bulkGsl'); d.open = true; d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus();
+  });
   // reply tools stay one tap away (less on screen until the Deaf user wants to answer)
   const setReply = (open) => { $('#replyPanel').hidden = !open; $('#replyToggle').setAttribute('aria-expanded', String(open)); $('#replyToggle').classList.toggle('primary', !open); $('.dock').classList.toggle('is-open', open); S.replyOpen = open; save(); };
   $('#replyToggle').addEventListener('click', () => { const open = $('#replyPanel').hidden; setReply(open); if (open) { $('#replyIn').focus({ preventScroll: true }); $('#replyPanel').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
