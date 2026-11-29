@@ -34,7 +34,7 @@ MediaPipe Holistic files go in `vendor/holistic` (npm package `@mediapipe/holist
 The repository contains **no** sign language video. To load signs:
 
 1. Download the GSL dataset (https://zenodo.org/records/3941811) or GSLW (https://zenodo.org/records/8047231), both CC BY 4.0, and unzip it.
-   Only some GSLW parts downloaded (e.g. gslw.z01 … z07)? `python3 tools/gslw_partial.py ~/Downloads/GSLW` recovers every complete video from them; if GSLW.csv is not among them, add only the last part `gslw.zip` (~1 GB) and run it again.
+   Only some GSLW parts downloaded (e.g. gslw.z01 … z07)? `python3 tools/gslw_partial.py ~/Downloads/GSLW` recovers every complete video from them; if GSLW.csv is not among them, run it again with `--online`: it fetches only the labels from Zenodo with HTTP range requests (a few hundred KB).
 2. In the app: learn mode → «Νέο νόημα από βίντεο» → «Μαζική εισαγωγή από GSL / GSLW» → choose the folder → «Ξεκίνα». Everything is analysed in the browser and saved in a local database (IndexedDB).
 3. To ship the signs with the app: «Λήψη πακέτου» downloads `enl-pack.zip`; unzip it into `dist/pack/` (see `dist/pack/ΔΙΑΒΑΣΕ-ΜΕ.txt`).
 
