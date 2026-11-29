@@ -1,0 +1,21 @@
+node_modules/
+vendor/
+shots/
+deck/qa/
+deck/slide-*.jpg
+*.zip
+/Iris.vrm
+*.py
+!deck/animate.py
+*.mjs
+!build.mjs
+handtest.js
+signtest*
+stream_test.mjs
+noima.html
+John.vrm
+
+__pycache__/
+# imported dataset packs (make your own, see dist/pack/ΔΙΑΒΑΣΕ-ΜΕ.txt)
+dist/pack/enl-pack.json
+dist/pack/clips/

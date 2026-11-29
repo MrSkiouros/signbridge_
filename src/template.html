@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge</title>
+<meta name="theme-color" content="#3d2350">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SignBridge">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* apply saved settings before first paint (no theme flash) */
+try{const s=JSON.parse(localStorage.getItem('noima.settings')||'{}');const r=document.documentElement;if(s.theme&&s.theme!=='system')r.dataset.theme=s.theme;if(s.textSize)r.style.fontSize=s.textSize+'px';if(s.motion)r.dataset.motion=s.motion;if(s.spacing)r.dataset.spacing='wide';}catch(e){}
+</script>
+<style>
+/* VOICE  warm, calm, direct — a tool that stays out of the way of a conversation
+   IDEA   an interpreter's corner: a lit signing space, captions like a transcript beside it
+   PICTURE the signing avatar itself, large, against a soft plum backdrop
+   COLOUR plum (dominant), white/near-black ground, coral accent for "live" states only
+   TYPE   Commissioner (full Greek support); LAYOUT avatar left / transcript right, stacked on phones */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f6f8,#131016);--panel:light-dark(#ffffff,#1e1923);--ink:light-dark(#1d1622,#f2edf5);
+  --muted:light-dark(#5a5062,#b9afc2);--line:light-dark(#e3dde7,#3a3142);--plum:light-dark(#3d2350,#c9a9e0);
+  --plum-ink:light-dark(#ffffff,#1d1622);--plum-bg:light-dark(#3d2350,#c9a9e0);--soft:light-dark(#efe8f3,#2a2231);
+  --accent:light-dark(#c7361b,#ff8a6e);--accent-bg:light-dark(#c7361b,#ff8a6e);--accent-ink:light-dark(#ffffff,#1d1622);
+  --hl:light-dark(#ffe2d9,#5a2a20);--stage1:light-dark(#efe7f4,#2a2032);--stage2:light-dark(#fbf9fc,#17121a);
+  --focus:light-dark(#1d1622,#ffffff);--ctl:light-dark(#857a8e,#857890);--radius:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=contrast]{color-scheme:dark;--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--line:#fff;--plum:#ffd400;--plum-bg:#ffd400;--plum-ink:#000;
+  --soft:#1a1a1a;--accent:#ffd400;--accent-bg:#ffd400;--accent-ink:#000;--hl:#ffd400;--stage1:#000;--stage2:#000;--focus:#ffd400;--ctl:#fff}
+:root[data-theme=contrast] .w.now{color:#000}
+*{box-sizing:border-box;min-width:0}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Commissioner,"Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+:root[data-spacing=wide] body{line-height:1.8;letter-spacing:.02em;word-spacing:.08em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{min-height:48px;padding:.5rem 1rem;border-radius:999px;border:2px solid var(--ctl);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;font-weight:600}
+.btn:hover{border-color:var(--plum)}
+.btn.primary{background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg)}
+.btn svg{width:22px;height:22px;flex:none}
+header{display:flex;align-items:center;gap:1rem;padding:.6rem max(3vw,14px);background:var(--plum-bg);color:var(--plum-ink);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.35rem;margin:0}
+.logo svg{width:34px;height:34px}
+nav[role=tablist]{display:flex;gap:.25rem;background:color-mix(in srgb,var(--plum-ink) 14%,transparent);padding:4px;border-radius:999px;margin-inline-start:auto}
+nav[role=tablist] button{min-height:44px;border:0;border-radius:999px;padding:.35rem 1rem;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+nav[role=tablist] button[aria-selected=true]{background:var(--plum-ink);color:var(--plum-bg)}
+header .icon + .icon{margin-inline-start:-.5rem}header .icon{min-width:48px;min-height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+header .icon svg{width:24px;height:24px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);padding:clamp(12px,2vw,24px) max(3vw,14px);max-width:1400px;width:100%;margin:0 auto}
+.stage{position:sticky;top:12px;align-self:start;height:min(66vh,640px);border-radius:var(--radius);background:radial-gradient(120% 90% at 50% 20%,var(--stage2),var(--stage1));border:1px solid var(--line);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage.alert{animation:flash .7s ease-out 1}
+@keyframes flash{0%{box-shadow:inset 0 0 0 0 var(--accent)}30%{box-shadow:inset 0 0 0 8px var(--accent)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.gloss-now{position:absolute;left:14px;top:14px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:.35rem .8rem;font-weight:700;font-size:1.25rem;letter-spacing:.04em;max-width:calc(100% - 28px)}
+.gloss-now small{display:block;font-weight:500;font-size:.75rem;letter-spacing:0;color:var(--muted)}
+.letter{position:absolute;right:16px;top:12px;font-size:3.2rem;font-weight:700;line-height:1;color:var(--plum);opacity:0;transition:opacity .15s}
+.letter.on{opacity:1}
+.stage-foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.25rem .75rem;font-size:.8rem;color:var(--muted)}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.transcript{flex:1;min-height:240px;max-height:min(62vh,640px);overflow-y:auto;display:flex;flex-direction:column;gap:.75rem;font-size:1.35rem;line-height:1.45}
+.transcript .empty{font-size:1rem;color:var(--muted)}
+.transcript .empty button{margin:.25rem .25rem 0 0}
+.utt{margin:0}
+.utt .who{display:block;font-size:.7rem;font-weight:700;text-transform:none;color:var(--plum);letter-spacing:.02em}
+.utt.me{align-self:flex-end;text-align:end;background:var(--soft);padding:.5rem .8rem;border-radius:12px}
+.w{border-radius:6px;padding:0 .08em;transition:background .15s}
+.w.now{background:var(--hl);box-shadow:0 0 0 2px var(--accent)}
+.w.sp{text-decoration:underline dotted var(--muted);text-underline-offset:4px}
+.interim{color:var(--muted);font-style:italic}
+.strip{display:flex;gap:.35rem;overflow-x:auto;padding-bottom:2px;min-height:38px;align-items:center}
+.strip span{flex:none;border:1px solid var(--line);border-radius:8px;padding:.1rem .5rem;font-size:.8rem;font-weight:600;color:var(--muted)}
+.strip span.nmm-neg{border-style:dashed;border-color:#b5442a}.strip span.nmm-neg::after{content:' ↔';font-weight:400}
+.strip span.nmm-wh::after{content:' ?';font-weight:400}.strip span.nmm-yn::after{content:' ˄';font-weight:400}
+.strip span.now{border-color:var(--accent);color:var(--ink);background:var(--hl)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.group-tools{display:none}
+body[data-mode=group] .group-tools{display:flex}
+.chip{min-height:44px;border-radius:999px;border:2px solid var(--ctl);background:var(--panel);padding:.25rem .9rem;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg)}
+.talk{display:flex;flex-direction:column;gap:.6rem;flex:1}
+.learn{display:none}
+body[data-mode=learn] .learn{display:block}
+body[data-mode=learn] .talk{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;max-height:min(52vh,520px);overflow-y:auto}
+.grid button{min-height:52px;border-radius:12px;border:2px solid var(--ctl);background:var(--panel);font-weight:700;cursor:pointer;letter-spacing:.03em}
+.grid button[aria-pressed=true]{border-color:var(--accent);background:var(--hl)}
+.dock{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:.75rem max(3vw,14px) calc(.75rem + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:1rem;align-items:center}
+.mic{width:72px;height:72px;border-radius:50%;border:0;background:var(--plum-bg);color:var(--plum-ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.mic svg{width:32px;height:32px}
+.mic[aria-pressed=true]{background:var(--accent-bg);color:var(--accent-ink)}
+.mic .ring{position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--accent);opacity:0;transform:scale(calc(1 + var(--lvl,0)*.25));transition:transform .08s}
+.mic[aria-pressed=true] .ring{opacity:.7}
+.field{display:flex;gap:.4rem;align-items:center}
+.tin{display:block;width:100%;margin-top:.25rem;min-height:48px;border-radius:12px;border:2px solid var(--ctl);background:var(--panel);padding:.4rem .8rem}
+.field input{flex:1;min-height:48px;border-radius:999px;border:2px solid var(--ctl);background:var(--panel);padding:.4rem 1rem;font-size:1rem}
+.lbl{font-size:.75rem;font-weight:700;color:var(--muted);margin:0 0 .25rem}
+.status{font-size:.85rem;color:var(--muted);margin:.25rem 0 0}
+.status.err{color:var(--accent);font-weight:600}
+.replies{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:4px;margin-bottom:.4rem}
+.replies button{flex:none}
+dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,94vw);max-height:90dvh}
+dialog::backdrop{background:rgb(0 0 0 / .55)}
+dialog form,.dlg{padding:1.25rem;display:grid;gap:1rem}
+dialog h2{margin:0;font-size:1.3rem}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:.75rem;margin:0;display:grid;gap:.6rem}
+legend{font-weight:700;padding:0 .3rem}
+.opt{display:flex;gap:.5rem;flex-wrap:wrap}
+.opt label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.2rem .8rem;border:2px solid var(--ctl);border-radius:999px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--plum)}
+.sw{display:flex;align-items:center;gap:.6rem;min-height:44px}
+.sw input{width:24px;height:24px;accent-color:var(--plum);flex:none}
+.warn-pulse{outline:3px solid #c7361b;outline-offset:3px;border-radius:8px}
+input[type=range]{width:100%;accent-color:var(--plum);min-height:32px}
+.swatches{display:flex;gap:.4rem;flex-wrap:wrap}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid var(--ctl);cursor:pointer}
+.swatches button.orig{background:repeating-linear-gradient(45deg,var(--panel) 0 6px,var(--ctl) 6px 8px);font-size:.62rem;font-weight:700;color:var(--ink)}
+.swatches input[type=color]{width:44px;height:44px;border-radius:50%;border:3px solid var(--ctl);padding:0;cursor:pointer;background:none}
+#avKind{margin-bottom:.6rem}
+.swatches button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--panel) inset}
+.note{font-size:.8rem;color:var(--muted);margin:0}
+.raise{position:fixed;inset:0;z-index:50;background:var(--plum-bg);color:var(--plum-ink);display:none;place-items:center;text-align:center;padding:2rem;cursor:pointer;border:0;width:100%}
+.raise.on{display:grid}
+.raise svg{width:min(40vw,220px);height:auto}
+.raise b{display:block;font-size:clamp(2rem,8vw,4.5rem);line-height:1.1;margin-top:1rem}
+.raise small{display:block;margin-top:1rem;font-size:1rem;opacity:.85}
+.grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.badge{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:0;border:1px solid var(--ctl);border-radius:6px;padding:0 .35rem;color:var(--muted)}
+.badge.ok{border-color:#1f7a4d;color:light-dark(#1f6b45,#7ee0a8)}
+:root[data-theme=contrast] .badge.ok{color:#fff;border-color:#fff}
+.side{position:fixed;margin:0;inset:auto 16px 16px auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 120px);overflow:auto;box-shadow:0 18px 60px rgb(0 0 0 / .35);border:1px solid var(--line);z-index:40}
+.side .dlg{gap:.75rem}
+.tabs{display:flex;gap:.25rem;flex-wrap:wrap}
+.tabs button{min-height:40px;border-radius:999px;border:2px solid var(--ctl);background:var(--panel);padding:.2rem .8rem;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg)}
+.optrow{display:flex;gap:.35rem;flex-wrap:wrap}
+.optrow .chip{min-height:40px;padding:.15rem .75rem;font-size:.9rem}
+.linkbtn{background:none;border:0;padding:0;color:var(--plum);text-decoration:underline;cursor:pointer;font:inherit;min-height:24px}
+.warn{font-size:.8rem;color:var(--accent);font-weight:600;margin:0}
+.skip-now{white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);bottom:3.2rem;z-index:3;background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.skip-now[hidden]{display:none}
+.who-btn{all:unset;cursor:pointer;color:inherit;font:inherit;border-bottom:1px dashed currentColor;min-height:24px;display:inline-flex;align-items:center}
+.who-btn:focus-visible{outline:3px solid var(--focus,#c7361b);outline-offset:2px;border-radius:3px}
+.who-pick{font:inherit;font-size:.85rem;min-height:36px;border-radius:8px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink)}
+.who .det{font-weight:500;color:var(--muted);margin-inline-start:.4rem}
+progress{width:100%;height:10px;accent-color:var(--plum)}
+.vrow{display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-bottom:1px solid var(--line);padding:.35rem 0}
+@media (max-width:860px){.side{inset:auto 8px 8px 8px;width:auto;max-height:52dvh}main{grid-template-columns:minmax(0,1fr)}.transcript{max-height:none;min-height:180px}
+  .dock{grid-template-columns:auto minmax(0,1fr);position:static}.dock .reply{grid-column:1/-1}.stage{height:44vh;position:relative;top:0}}
+@media (max-width:520px){header{gap:.5rem}#openAvatar{margin-inline-start:auto}nav[role=tablist]{order:3;width:100%;margin:0;justify-content:space-between}nav[role=tablist] button{flex:1 1 auto;padding:.35rem .3rem;font-size:.8rem;white-space:nowrap}.mic{width:64px;height:64px}.gloss-now{font-size:1rem;padding:.25rem .6rem;left:8px;top:8px}.letter{font-size:2.4rem}.stage-foot .pill{font-size:.65rem;padding:.15rem .5rem}#speedPill{display:none}}
+[hidden]{display:none!important}
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--plum-bg);color:var(--plum-ink);padding:.7rem 1rem;border-radius:10px;font-weight:700}
+.skip:focus{top:8px}
+
+/* ---- needs: combinable adaptations (Universal Design: one app for everyone) */
+.step{font-size:1rem;margin:.6rem 0 .35rem}.step small{display:block;font-weight:500;color:var(--muted);font-size:.85rem}
+.needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.45rem}
+.needs button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.15rem .6rem;text-align:left;min-height:56px;padding:.45rem .7rem;border-radius:14px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.needs button .ni{font-size:1.4rem;grid-row:span 2}
+.needs button b{font-size:.95rem}.needs button small{grid-column:2;color:var(--muted);font-size:.78rem}
+.needs button .tick{grid-row:span 2;width:26px;height:26px;border-radius:7px;border:2px solid var(--ctl);display:grid;place-items:center;font-weight:800}
+.needs button[aria-pressed=true]{border-color:var(--plum-bg);box-shadow:inset 0 0 0 2px var(--plum-bg)}
+.needs button[aria-pressed=true] .tick{background:var(--plum-bg);border-color:var(--plum-bg);color:var(--plum-ink)}
+.needs button[aria-pressed=true] .tick::after{content:'✓'}
+/* colour vision: Okabe-Ito safe colours + never colour alone */
+:root[data-need-colour] .noise-pill[data-cls=low] .nbars i:nth-child(1){background:#0072b2}
+:root[data-need-colour] .noise-pill[data-cls=mid] .nbars i:nth-child(-n+2){background:#e69f00}
+:root[data-need-colour] .noise-pill[data-cls=high] .nbars i{background:#d55e00}
+:root[data-need-colour] .noise-pill[data-cls=high]{border-color:#d55e00;border-style:dashed}
+:root[data-need-colour] .strip span.nmm-neg{border-color:#0072b2}
+:root[data-need-colour] .utt .w.unsure{opacity:1;text-decoration:underline wavy;text-decoration-thickness:2px}
+:root[data-need-colour] .strip span.now,:root[data-need-colour] .w.now{outline:2px solid currentColor;outline-offset:1px}
+/* calm / neurodivergent: no motion or flashing, less on screen, one thing at a time, easier reading */
+:root[data-need-calm] *{animation:none!important;transition:none!important}
+:root[data-need-calm] .stage.name-flash{box-shadow:inset 0 0 0 6px #f2c14e}
+:root[data-need-calm] .interim{font-style:normal}
+:root[data-need-calm] .strip,:root[data-need-calm] #samplesBar{display:none!important}
+:root[data-need-calm] .transcript{line-height:1.7;max-width:62ch}
+:root[data-need-calm] .utt:not(:nth-last-child(-n+2)){opacity:.55}
+:root[data-need-calm] body{font-family:"Atkinson Hyperlegible","Commissioner",system-ui,sans-serif;word-spacing:.08em}
+:root[data-need-calm] .stage{background:var(--panel)}
+/* motor: bigger targets, nothing that needs precise or fast input */
+:root[data-need-motor] .btn,:root[data-need-motor] .chip,:root[data-need-motor] .replies button,:root[data-need-motor] .tabs button,:root[data-need-motor] nav[role=tablist] button{min-height:56px}
+:root[data-need-motor] .dock .mic,:root[data-need-motor] .reply-toggle{min-height:76px}
+:root[data-need-motor] .reply-tools,:root[data-need-motor] .replies{gap:.75rem}
+/* simple layout (Universal Design: simple, perceptible, space to approach) */
+.dock{display:block}
+.dock-row{display:flex;align-items:center;gap:.75rem}
+.dock .mic{width:auto;height:64px;min-width:64px;border-radius:999px;padding:0 1.4rem 0 1.1rem;display:flex;align-items:center;gap:.5rem;font:inherit;font-size:1.15rem;font-weight:700}
+.dock .mic svg{width:28px;height:28px}
+.dock .mic .ring{border-radius:999px}
+.dock-row .status{flex:1;margin:0;font-size:.95rem}
+.reply-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:64px;font-size:1.15rem;padding:0 1.4rem;border-radius:999px}
+.reply{margin-top:.75rem;display:grid;gap:.6rem}
+.reply[hidden]{display:none}
+.reply-tools{display:flex;gap:.5rem;flex-wrap:wrap}
+.reply-tools .btn{min-height:48px}
+.typealt summary{cursor:pointer;font-size:.95rem;color:var(--muted);min-height:44px;display:flex;align-items:center}
+.typealt .field{margin-top:.4rem}
+.stage-foot .pill{font-size:.85rem}
+button.pill{cursor:pointer;font:inherit;font-size:.85rem;min-height:32px}
+#speedPill{display:none}
+.noise-pill:not([data-cls=high]){display:none}
+.lbl{font-size:.85rem}
+#settings .view-bar{margin:0}
+#settings .view-bar button{min-height:44px;font-size:.95rem}
+@media (max-width:1100px){.dock{position:sticky;bottom:0;z-index:5}}
+@media (max-width:520px){.dock .mic,.reply-toggle{padding:0 .8rem;min-width:0;white-space:nowrap;font-size:min(1.15rem,5.4vw)}.reply-tools .btn{min-height:44px;flex:1;font-size:.95rem}.dock{padding-top:.5rem}.reply{gap:.45rem;margin-top:.5rem}.dock-row{flex-wrap:wrap}.dock-row .status{order:3;flex-basis:100%;text-align:center;font-size:.85rem}.dock .mic,.reply-toggle{flex:1;justify-content:center}.stage-foot .pill{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion=on]) *{animation:none!important;transition:none!important}}
+:root[data-motion=off] *{animation:none!important;transition:none!important}
+.samples-bar{display:flex;gap:.35rem;align-items:center;overflow-x:auto;padding:.35rem .1rem;scrollbar-width:thin}
+.samples-bar[hidden]{display:none}
+.samples-bar #samples{display:flex;gap:.35rem;flex:none}
+.samples-bar>*,.samples-bar #samples>*{flex-shrink:0}
+.samples-bar .chip{min-height:36px;padding:.1rem .7rem;font-size:.85rem;white-space:nowrap;font-weight:500}
+.samples-bar .lbl{white-space:nowrap}
+
+.reply-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem}
+.reply-tools{display:flex;gap:.35rem}
+.btn.sm{min-height:36px;padding:.2rem .7rem;font-size:.85rem}
+.txt{font:inherit;padding:.5rem .6rem;border-radius:10px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink);width:100%}
+.intro{position:fixed;inset:0;z-index:60;background:var(--plum-bg);color:var(--plum-ink);overflow:auto;display:grid;place-items:center;padding:1.2rem}
+.intro[hidden]{display:none}
+.intro.flip .intro-in{transform:rotate(180deg)}
+.intro-in{max-width:720px;width:100%;display:grid;gap:.9rem;text-align:center;transition:transform .3s}
+.intro-hand{font-size:3.2rem;margin:0}
+.intro h2{font-size:clamp(1.9rem,6vw,3.2rem);margin:0;line-height:1.15}
+.intro-body{font-size:clamp(1.15rem,3.6vw,1.6rem);line-height:1.45;margin:0}
+.intro-tips{list-style:none;padding:0;margin:0;display:grid;gap:.4rem;font-size:clamp(1rem,3vw,1.25rem)}
+.intro-tips li{background:rgb(255 255 255 / .1);border-radius:12px;padding:.5rem .8rem}
+.intro-priv{font-size:.95rem;opacity:.9;margin:0}
+.intro-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.intro .btn{background:rgb(255 255 255 / .12);color:inherit;border-color:rgb(255 255 255 / .5)}
+.intro .btn.primary{background:#fff;color:var(--plum);border-color:#fff}
+.intro .chip{color:inherit;border-color:rgb(255 255 255 / .5);background:transparent}
+.intro .chip[aria-pressed=true]{background:#fff;color:var(--plum)}
+.intro-lang{display:flex;gap:.4rem;justify-content:center}
+.linkish{all:unset;cursor:pointer;text-decoration:underline;font-size:.9rem;opacity:.85;justify-self:center;min-height:32px}
+.linkish:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.talkdlg{width:min(640px,96vw)}
+.talk-form{display:grid;gap:.6rem}
+.talk-form textarea{font:inherit;font-size:1.2rem;padding:.7rem;border-radius:12px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink);resize:vertical}
+.talk-voice{display:grid;gap:.4rem;margin-top:.5rem}
+.talk-voice select{font:inherit;min-height:40px;border-radius:10px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink)}
+.replies .chip.mine{border-style:dashed}
+.bigtext{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:var(--panel);color:var(--ink);padding:1.5rem}
+.bigtext[open]{display:grid;grid-template-rows:1fr auto;gap:1rem}
+.bigtext p{margin:0;align-self:center;text-align:center;font-weight:700;font-size:clamp(2rem,9vw,6rem);line-height:1.15;overflow-wrap:anywhere}
+.bigtext.flip p{transform:rotate(180deg)}
+.bigtext .row{justify-content:center}
+@media (prefers-reduced-motion:reduce){.intro-in{transition:none}}
+
+.name-alert{position:absolute;left:12px;right:12px;top:12px;z-index:4;display:grid;gap:.15rem;text-align:left;border:0;border-radius:14px;padding:.7rem .9rem;background:var(--sun,#f2c14e);color:#1d1622;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer;font:inherit}
+.name-alert[hidden]{display:none}
+.name-alert b{font-size:1.4rem}
+.name-alert small{opacity:.75}
+.stage.name-flash{animation:nameflash .9s 3}
+@keyframes nameflash{0%,100%{box-shadow:none}50%{box-shadow:inset 0 0 0 8px #f2c14e}}
+.w.myname{background:#f2c14e;color:#1d1622;border-radius:4px;padding:0 .15em}
+.lecture-bar{display:none;gap:.55rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+body[data-mode=lecture] .lecture-bar{display:grid}
+.lec-top{display:flex;gap:.5rem;align-items:center}
+.lec-timer{font-variant-numeric:tabular-nums;font-weight:700;min-width:4.5ch}
+.lec-timer.rec::before{content:'● ';color:#c7361b}
+.lec-actions{flex-wrap:wrap}
+.lec-terms{display:flex;flex-wrap:wrap;gap:.35rem}
+.lec-terms:empty{display:none}
+body[data-mode=lecture] .utt{font-size:1.15em}
+body[data-mode=lecture] .w{cursor:pointer}
+.utt.marked::before{content:'★ ';color:#c7361b;font-weight:700}
+.lecdlg{width:min(640px,96vw)}
+.lec-formats{display:grid;gap:.5rem}
+.lec-formats .btn{display:grid;text-align:left;gap:.15rem;padding:.6rem .8rem;height:auto}
+.lec-formats small{font-weight:400;color:var(--muted)}
+.btn.danger{color:#b3261e;border-color:#b3261e}
+@media (prefers-reduced-motion:reduce){.stage.name-flash{animation:none;box-shadow:inset 0 0 0 8px #f2c14e}}
+
+.noise-pill{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;font:inherit;font-size:.8rem;min-height:28px}
+.noise-pill[hidden]{display:none}
+.nbars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.nbars i{width:4px;background:var(--line);border-radius:1px}
+.nbars i:nth-child(1){height:5px}.nbars i:nth-child(2){height:8px}.nbars i:nth-child(3){height:12px}
+.noise-pill[data-cls=low] .nbars i:nth-child(1){background:#2e7d32}
+.noise-pill[data-cls=mid] .nbars i:nth-child(-n+2){background:#b26a00}
+.noise-pill[data-cls=high] .nbars i{background:#c7361b}
+.noise-pill[data-cls=high]{border-color:#c7361b;color:#b3261e;font-weight:700}
+.noise-big{font-size:1.6rem;font-weight:700;margin:0}
+.noise-tips{margin:0;padding-inline-start:1.2rem;display:grid;gap:.35rem}
+
+.view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin-bottom:.2rem}
+.view-bar .lbl{margin:0 .2rem 0 0}
+.view-bar button{font:inherit;font-size:.85rem;font-weight:600;min-height:36px;padding:.2rem .7rem;border-radius:999px;border:2px solid var(--ctl);background:transparent;color:var(--ink);cursor:pointer}
+.view-bar button[aria-checked=true],.view-bar .mini-toggle[aria-pressed=true]{background:var(--plum-bg);color:var(--plum-ink);border-color:var(--plum-bg)}
+.view-bar .mini-toggle{display:none;margin-inline-start:auto;font-weight:500}
+body[data-view=captions] .view-bar .mini-toggle{display:inline-block}
+/* captions first: text takes the page, avatar becomes a small tile (or disappears) */
+body[data-view=captions]:not([data-mode=learn]) main{grid-template-columns:minmax(0,1fr)}
+body[data-view=captions]:not([data-mode=learn]) .stage{position:fixed;right:max(2vw,10px);bottom:calc(var(--dockH,150px) + 10px);top:auto;width:clamp(130px,18vw,210px);height:clamp(170px,26vh,270px);z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+body[data-view=captions][data-mini=off]:not([data-mode=learn]) .stage{display:none}
+body[data-view=captions]:not([data-mode=learn]) .stage :is(.gloss-now,.stage-foot,.letter,.skip-now){display:none}
+body[data-view=captions]:not([data-mode=learn]) .stage .name-alert{left:6px;right:6px;top:6px;font-size:.7rem}
+body[data-view=captions]:not([data-mode=learn]) .stage .name-alert b{font-size:.95rem}
+body[data-view=captions] .transcript{font-size:calc(1.35rem * var(--cap,1.4));max-height:none;min-height:50vh;line-height:1.35}
+body[data-view=captions] .utt{opacity:.55;transition:opacity .2s}
+body[data-view=captions] .utt:nth-last-child(-n+2){opacity:1}
+body[data-view=captions] .utt .who{font-size:.45em}
+body[data-view=captions] .strip{display:none}
+body[data-view=captions] .noise-float{display:inline-flex}
+body[data-view=signs]:not([data-mode=learn]) main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+body[data-view=signs] .stage{height:min(74vh,760px)}
+body[data-view=signs] .transcript{font-size:1.1rem}
+.noise-float{display:none}
+.viewdlg{width:min(620px,96vw)}
+.view-choices{display:grid;gap:.6rem}
+.view-choices .btn{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.8rem;text-align:left;height:auto;padding:.8rem 1rem}
+.view-choices .vc-ico{grid-row:1/3;font-size:1.8rem;align-self:center}
+.view-choices small{font-weight:400;color:var(--muted)}
+@media (max-width:860px){body[data-view=captions]:not([data-mode=learn]) .stage{position:relative;right:auto;bottom:auto;width:auto;height:24vh;box-shadow:none;z-index:auto}}
+
+.micdlg{width:min(640px,96vw)}
+.mic-ref{margin:0;padding-inline-start:1.4rem;display:grid;gap:.35rem;font-size:1.1rem}
+.mic-ref li.done{color:var(--muted);text-decoration:line-through}
+.mic-live{min-height:2.6em;padding:.5rem .7rem;border-radius:10px;background:var(--ctl-bg,rgba(0,0,0,.05));font-size:1.05rem}
+.mic-runs{width:100%;border-collapse:collapse;font-size:.85rem}
+.mic-runs th,.mic-runs td{border-bottom:1px solid var(--line);padding:.3rem .35rem;text-align:left}
+.utt .w.unsure{opacity:.6;text-decoration:underline dotted}
+
+.signdlg{width:min(760px,98vw)}
+.cam-wrap{position:relative;width:100%;aspect-ratio:4/3;max-height:52vh;background:#111;border-radius:14px;overflow:hidden}
+.cam-wrap video,.cam-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam-state{position:absolute;left:10px;top:10px;padding:.25rem .6rem;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:.9rem;font-weight:600}
+.cam-state.rec{background:#c7361b}
+.cam-count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(3rem,14vw,7rem);font-weight:800;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+.sign-chips{display:flex;flex-wrap:wrap;gap:.35rem;min-height:44px;align-items:center}
+.sign-chips .chip{font-weight:700}
+.sign-chips .chip.unk{border-style:dashed;color:var(--muted);font-weight:500}
+.sign-text{font-size:1.3rem;font-weight:600}
+.sign-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.4rem}
+.sign-grid button{font:inherit;font-weight:700;min-height:52px;border-radius:12px;border:2px solid var(--ctl);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:.3rem}
+.sign-grid button small{font-weight:500;color:var(--muted)}
+.sign-grid button.full{border-color:#2e7d32}
+.sign-grid button.capturing{border-color:#c7361b;background:#c7361b;color:#fff}
+.orig-clip{position:absolute;right:10px;bottom:3.4rem;width:clamp(120px,34%,210px);margin:0;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#000;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.stage .orig-clip canvas{position:static;inset:auto;display:block;width:100%;height:auto;cursor:default}
+.orig-clip figcaption{position:absolute;left:0;right:0;bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;font-size:.68rem;font-weight:700;padding:.15rem .4rem;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink)}
+.orig-clip[hidden]{display:none}
+body[data-view=captions]:not([data-mode=learn]) .orig-clip{display:none}
+/* phones: nothing sits on top of anything else */
+@media (max-width:1100px){.dock.is-open{position:static;backdrop-filter:none}}
+@media (max-width:520px){
+  header{padding:.4rem 12px;row-gap:.35rem}
+  header .icon{min-width:44px;min-height:44px}
+  nav[role=tablist]{overflow-x:auto;scrollbar-width:none}
+  nav[role=tablist] button{font-size:.78rem;padding:.35rem .25rem}
+  .skip-now{left:auto;right:8px;top:8px;bottom:auto;transform:none;font-size:.8rem;min-height:36px;padding:.25rem .7rem;white-space:normal;max-width:9.5rem;line-height:1.2;text-align:center}
+  .stage:has(.skip-now:not([hidden])) .gloss-now{max-width:calc(100% - 11rem)}
+  .replies{flex-wrap:wrap;overflow-x:visible}
+  .replies button{white-space:normal;max-width:100%;text-align:start;height:auto;min-height:44px;flex:0 1 auto;border-radius:20px;padding:.45rem 1rem}
+  #replyForm,#typeForm{flex-wrap:wrap}
+  #replyForm input,#typeForm input,#replyForm .btn,#typeForm .btn{flex:1 1 100%}
+  dialog form,.dlg{padding:1rem}
+}
+@media (max-width:860px) and (max-height:760px){.stage{height:38vh}}
+</style>
+</head>
+<body data-mode="talk">
+<a class="skip" href="#transcript">Πήγαινε στη συζήτηση</a>
+<header>
+  <h1 class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor" opacity=".15"/><path d="M14 29c-2-3-3-6-3-9l.2-6.5a1.6 1.6 0 0 1 3.2 0V19m0-7.5V9.6a1.6 1.6 0 0 1 3.2 0V18m0-8.2V8.4a1.6 1.6 0 0 1 3.2 0V18m0-7.6a1.6 1.6 0 0 1 3.2 0V21l1.8-2.6a1.7 1.7 0 0 1 2.8 1.9L24.5 28c-1 1.5-2.6 2.4-4.4 2.4H18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>SignBridge</h1>
+  <nav role="tablist" aria-label="Λειτουργία">
+    <button role="tab" id="tab-talk" aria-selected="true" data-mode="talk">Συζήτηση</button>
+    <button role="tab" id="tab-group" aria-selected="false" data-mode="group">Παρέα</button>
+    <button role="tab" id="tab-learn" aria-selected="false" data-mode="learn" hidden>Μάθε μου</button>
+  </nav>
+  <button class="icon" id="openAvatar" aria-label="Το avatar μου"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button>
+  <button class="icon" id="openSettings" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-labelledby="hStage">
+    <h2 class="sr" id="hStage">Avatar νοηματικής</h2>
+    <canvas id="avatar" tabindex="0" role="img" aria-label="Avatar που κάνει νοήματα. Σύρε ή πάτα τα βελάκια για να το γυρίσεις."></canvas>
+    <figure class="orig-clip" id="origClip" hidden><canvas id="origCanvas" role="img" aria-label="Αρχικό βίντεο νοηματιστή"></canvas><figcaption>Αρχικό βίντεο</figcaption></figure>
+    <div class="gloss-now" id="glossNow" aria-live="polite" hidden><small>Νόημα τώρα</small><span id="glossText">—</span></div>
+    <div class="letter" id="letter" aria-hidden="true"></div>
+    <button type="button" class="name-alert" id="nameAlert" hidden><b>👋 Σε λένε!</b><span id="nameAlertText"></span><small>Πάτα για να κλείσει</small></button>
+    <div class="sr" role="alert" id="nameAlertSr"></div>
+    <button type="button" class="btn skip-now" id="skipNow" hidden>Πήγαινε στο τώρα</button>
+    <div class="stage-foot">
+      <button type="button" class="pill" id="libPill" aria-label="Πρωτότυπο: τα νοήματα είναι δείγματα, όχι επικυρωμένη ΕΝΓ. Πάτα για πηγές." title="Τα νοήματα είναι δείγματα, όχι επικυρωμένη ΕΝΓ">ⓘ Πρωτότυπο</button>
+      <button type="button" class="pill noise-pill" id="noisePill" data-cls="" aria-describedby="noiseTip"><span class="nbars" aria-hidden="true"><i></i><i></i><i></i></span><span id="noiseText">Θόρυβος: έλεγχος</span></button>
+      <span class="sr" id="noiseTip">Πάτα για νέα μέτρηση θορύβου και συμβουλές</span>
+      <span class="pill" id="speedPill">Ταχύτητα 1.0×</span>
+    </div>
+  </section>
+
+  <section class="right" aria-labelledby="hTalk">
+    <h2 class="sr" id="hTalk">Συζήτηση</h2>
+    <div class="talk card">
+      <div class="group-tools row" aria-label="Εργαλεία παρέας">
+        <span class="lbl" style="margin:0">Ποιος μιλάει:</span>
+        <div class="row" id="people"></div>
+        <button class="chip" id="addPerson" aria-label="Πρόσθεσε άτομο">+ Άτομο</button>
+        <button class="chip" id="openVoices"><span aria-hidden="true">◉ </span>Φωνές AI</button>
+      </div>
+      <section class="lecture-bar" aria-label="Διάλεξη">
+        <div class="lec-top">
+          <label class="sr" for="lecTitle">Τίτλος μαθήματος</label>
+          <input id="lecTitle" class="txt" placeholder="Μάθημα, π.χ. Δομές Δεδομένων · Διάλεξη 5" autocomplete="off">
+          <span class="lec-timer" id="lecTimer" aria-label="Διάρκεια">00:00</span>
+        </div>
+        <label class="sw" id="lecConsentL"><input type="checkbox" id="lecConsent">Ο/Η διδάσκων/ουσα ξέρει και συμφωνεί να κρατηθούν σημειώσεις από τη διάλεξη (ή είναι διευκόλυνση μέσω της Μονάδας Προσβασιμότητας).</label>
+        <div class="row lec-actions">
+          <button type="button" class="btn primary" id="lecStart">▶ Ξεκίνα διάλεξη</button>
+          <button type="button" class="btn" id="lecMark" disabled>★ Σημαντικό</button>
+          <button type="button" class="btn" id="lecTermBtn" disabled>+ Όρος</button>
+          <button type="button" class="btn" id="lecNotes">📄 Σημειώσεις &amp; εξαγωγή</button>
+        </div>
+        <label class="sw"><input type="checkbox" id="lecFollow" checked>Το avatar μένει πάντα στο τώρα (πηδάει όσα έμειναν πίσω)</label>
+        <div class="lec-terms" id="lecTerms" role="group" aria-label="Όροι μαθήματος"></div>
+        <p class="note">Πάτα μια λέξη στο κείμενο για να μπει στους όρους. Οι σημειώσεις μένουν μόνο σε αυτή τη συσκευή μέχρι να τις κατεβάσεις ή να τις σβήσεις.</p>
+      </section>
+      <div class="transcript" id="transcript" aria-live="polite" aria-relevant="additions text" tabindex="0" aria-label="Απομαγνητοφώνηση">
+        <div class="empty" id="empty">
+          <p style="margin:0 0 .5rem;font-size:1.15rem">Πάτα <b>🎤 Άκου</b> και άφησε τον άλλον να μιλήσει.</p><p class="lbl">Ή δοκίμασε:</p>
+          <div id="samples"></div>
+        </div>
+      </div>
+      <div class="samples-bar" id="samplesBar" hidden><span class="lbl">Δοκίμασε:</span></div>
+      <div class="strip" id="strip" role="group" aria-label="Σειρά νοημάτων"></div>
+      <div class="group-tools row">
+        <button class="btn primary" id="whatSaid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Τι είπαν;</button>
+        <button class="btn" id="raiseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-7.5V3.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V15l1.5-2a1.5 1.5 0 0 1 2.4 1.8L17 21H10a4 4 0 0 1-4-4v-5a1.5 1.5 0 0 1 2-1.4"/></svg>Θέλω να μιλήσω</button>
+      </div>
+    </div>
+    <div class="learn card">
+      <h2 style="margin:0 0 .5rem;font-size:1.15rem">Μάθε νοήματα</h2>
+      <p class="note" style="margin-bottom:.75rem">Για φίλους, συμμαθητές και συναδέλφους. Διάλεξε ένα νόημα και το avatar θα το επαναλαμβάνει αργά.</p>
+      <label class="lbl" for="learnSpeed">Ταχύτητα εκμάθησης</label>
+      <input type="range" id="learnSpeed" min="0.3" max="1.2" step="0.1" value="0.6">
+      <div class="grid" id="learnGrid" role="group" aria-label="Λίστα νοημάτων" style="margin-top:.75rem"></div>
+      <div class="row" style="margin-top:.75rem"><button class="btn" id="learnStop">Σταμάτα</button><button class="btn primary" id="openImport">Πρόσθεσε νόημα από βίντεο</button></div>
+      <p class="note" style="margin-top:.6rem"><span class="badge ok">✓</span> επικυρωμένο από νοηματιστή · <span class="badge">δείγμα</span> δεν έχει ελεγχθεί · <button type="button" class="linkbtn" id="openCredits2">Πηγές και άδειες</button></p>
+    </div>
+  </section>
+</main>
+
+<section class="dock" aria-labelledby="hDock">
+  <h2 class="sr" id="hDock">Χειριστήρια: άκου και απάντα</h2>
+  <div class="dock-row">
+    <button class="mic" id="mic" aria-pressed="false" aria-describedby="micStatus" aria-keyshortcuts="Alt+M"><span class="ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+      <span id="micLabel">Άκου</span></button>
+    <p class="status" id="micStatus" role="status">Το μικρόφωνο είναι κλειστό.</p>
+    <button type="button" class="btn primary reply-toggle" id="replyToggle" aria-keyshortcuts="Alt+R" aria-expanded="false" aria-controls="replyPanel"><span aria-hidden="true">✋</span><span>Απαντώ</span></button>
+  </div>
+  <div class="reply" id="replyPanel" hidden>
+    <div class="reply-tools"><button type="button" class="btn" id="signBtn" aria-haspopup="dialog">🤟 Με νοήματα</button><button type="button" class="btn" id="introBtn" aria-haspopup="dialog">👋 Σύσταση</button><button type="button" class="btn" id="talkBtn" aria-haspopup="dialog" hidden>⌨ Γράφοντας</button></div>
+    <div class="replies" id="replies" role="group" aria-label="Γρήγορες απαντήσεις"></div>
+    <form class="field" id="replyForm"><label class="sr" for="replyIn">Η απάντησή σου, το κινητό τη λέει φωναχτά</label><input id="replyIn" placeholder="Γράψε και το κινητό το λέει…" autocomplete="off"><button class="btn primary" type="submit">🔊 Πες το</button></form>
+    <details class="typealt"><summary>Ο άλλος δεν μπορεί να μιλήσει; Να γράψει εδώ</summary>
+      <form class="field" id="typeForm"><label class="sr" for="typeIn">Κείμενο του συνομιλητή</label><input id="typeIn" placeholder="Γράφει ο συνομιλητής…" autocomplete="off"><button class="btn" type="submit">Νοήματα</button></form>
+    </details>
+  </div>
+</section>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introHello" hidden>
+  <div class="intro-in">
+    <div class="intro-lang" role="group" aria-label="Γλώσσα κάρτας"><button type="button" class="chip" data-lang="el" aria-pressed="true">Ελληνικά</button><button type="button" class="chip" data-lang="en" aria-pressed="false">English</button></div>
+    <p class="intro-hand" aria-hidden="true">👋</p>
+    <h2 id="introHello"></h2>
+    <p class="intro-body" id="introBody"></p>
+    <ul class="intro-tips" id="introTips"></ul>
+    <p class="intro-priv" id="introPriv"></p>
+    <div class="intro-actions">
+      <button type="button" class="btn" id="introSpeak">🔊 <span>Πες το φωναχτά</span></button>
+      <button type="button" class="btn" id="introFlip" aria-pressed="false">↻ <span>Γύρνα την οθόνη</span></button>
+      <button type="button" class="btn primary" id="introGo">Εντάξει, ξεκινάμε</button>
+    </div>
+    <button type="button" class="linkish" id="introEdit">Άλλαξε το κείμενο της σύστασης</button>
+  </div>
+</div>
+
+<dialog id="talk" class="talkdlg" aria-labelledby="talkTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 id="talkTitle">Μιλάω γράφοντας</h2>
+      <button type="button" class="btn" id="talkClose">Κλείσιμο</button>
+    </div>
+    <p class="note">Γράψε και πάτα «Πες το»: το κινητό το λέει δυνατά. Για όσους δεν μιλάνε ή δεν θέλουν να μιλήσουν.</p>
+    <form id="talkForm" class="talk-form">
+      <label class="sr" for="talkIn">Τι θέλεις να πεις</label>
+      <textarea id="talkIn" rows="3" placeholder="Γράψε εδώ…" autocomplete="off"></textarea>
+      <div class="row">
+        <button type="submit" class="btn primary">🔊 Πες το</button>
+        <button type="button" class="btn" id="talkBig">Δείξε το μεγάλα</button>
+        <button type="button" class="btn" id="talkSave">☆ Αποθήκευσε φράση</button>
+      </div>
+      <label class="sw"><input type="checkbox" id="talkAuto">Πες το με το Enter (Shift+Enter για νέα γραμμή)</label>
+    </form>
+    <div><p class="lbl">Οι φράσεις μου</p><div class="replies" id="talkPhrases" role="group" aria-label="Οι φράσεις μου"></div></div>
+    <div><p class="lbl">Πρόσφατα</p><div class="replies" id="talkHist" role="group" aria-label="Όσα είπα πρόσφατα"></div></div>
+    <details><summary>Φωνή</summary>
+      <div class="talk-voice">
+        <label for="talkVoice">Φωνή</label><select id="talkVoice"></select>
+        <label for="talkRate">Ταχύτητα <output id="talkRateOut"></output></label><input type="range" id="talkRate" min="0.6" max="1.6" step="0.1">
+        <label for="talkPitch">Τόνος <output id="talkPitchOut"></output></label><input type="range" id="talkPitch" min="0.6" max="1.6" step="0.1">
+        <p class="note" id="talkVoiceNote"></p>
+      </div>
+    </details>
+    <p class="status" id="talkStatus" role="status"></p>
+  </div>
+</dialog>
+
+<dialog class="bigtext" id="bigtext" aria-label="Το μήνυμά μου σε μεγάλα γράμματα">
+  <p id="bigtextP"></p>
+  <div class="row"><button type="button" class="btn" id="bigFlip" aria-pressed="false">↻ Γύρνα για τον απέναντι</button><button type="button" class="btn primary" id="bigClose">Κλείσιμο</button></div>
+</dialog>
+
+<dialog id="viewDlg" class="viewdlg" aria-labelledby="viewDlgTitle">
+  <div class="dlg">
+    <h2 id="viewDlgTitle">Ας τη φτιάξουμε για σένα</h2>
+    <h3 class="step">1. Τι σε βοηθάει; <small>Διάλεξε όσα ισχύουν, συνδυάζονται.</small></h3>
+    <div class="needs" role="group" aria-label="Τι με βοηθάει"></div>
+    <h3 class="step">2. Πώς θέλεις να βλέπεις τη συζήτηση;</h3>
+    <div class="view-choices">
+      <button type="button" class="btn" data-view="both"><span class="vc-ico" aria-hidden="true">🤟💬</span><b>Νοήματα και υπότιτλοι (προτείνεται)</b><small>Avatar ΕΝΓ και ζωντανό κείμενο δίπλα-δίπλα.</small></button>
+      <button type="button" class="btn" data-view="signs"><span class="vc-ico" aria-hidden="true">🤟</span><b>Μόνο νοήματα</b><small>Μεγάλο avatar ΕΝΓ, με μικρό κείμενο από κάτω.</small></button>
+      <button type="button" class="btn" data-view="captions"><span class="vc-ico" aria-hidden="true">💬</span><b>Μόνο υπότιτλοι</b><small>Μεγάλο κείμενο, για όσους δεν χρησιμοποιούν ΕΝΓ (π.χ. βαρήκοοι με ακουστικά).</small></button>
+    </div>
+    <p class="note">Το avatar δεν αντικαθιστά διερμηνέα ΕΝΓ: είναι για καθημερινές στιγμές όπου διερμηνέας δεν υπάρχει.</p>
+  </div>
+</dialog>
+
+<dialog id="signDlg" class="signdlg" aria-labelledby="signDlgTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 id="signDlgTitle">🤟 Απαντάω με νοήματα</h2>
+      <button type="button" class="btn" id="signClose">Κλείσιμο</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Νοήματα">
+      <button type="button" role="tab" id="signTabUse" aria-selected="true">Μιλάω</button>
+      <button type="button" role="tab" id="signTabTeach" aria-selected="false">Δίδαξε νοήματα <span id="signCount" class="det"></span></button>
+    </div>
+    <div class="cam-wrap">
+      <video id="camVideo" playsinline muted aria-hidden="true"></video>
+      <canvas id="camOverlay" aria-hidden="true"></canvas>
+      <div class="cam-state" id="camState" role="status">Πάτα «Άνοιξε κάμερα»</div>
+      <div class="cam-count" id="camCount" aria-hidden="true"></div>
+    </div>
+    <div class="row"><button type="button" class="btn primary" id="camStart">📷 Άνοιξε κάμερα</button>
+      <label class="sw"><input type="checkbox" id="signAuto">Πες το μόνο του, μετά από παύση 2″</label></div>
+    <section id="signUse">
+      <p class="lbl">Τι κατάλαβα</p>
+      <div class="sign-chips" id="signChips" aria-live="polite"></div>
+      <label class="lbl" for="signText">Θα ειπωθεί (μπορείς να το διορθώσεις)</label>
+      <input id="signText" class="txt sign-text" autocomplete="off">
+      <div class="row"><button type="button" class="btn primary" id="signSpeak">🔊 Πες το</button><button type="button" class="btn" id="signBig">Δείξε το μεγάλα</button><button type="button" class="btn" id="signClear">Καθάρισε</button></div>
+      <p class="note" id="signHint">Κάνε ένα νόημα τη φορά: κράτα μια στιγμή ή κατέβασε τα χέρια ανάμεσα. Η εφαρμογή αναγνωρίζει μόνο νοήματα που έχει «διδαχτεί».</p>
+    </section>
+    <section id="signTeach" hidden>
+      <p class="note">Διάλεξε νόημα και κάν' το μπροστά στην κάμερα όταν τελειώσει η αντίστροφη μέτρηση. 3 φορές το καθένα. Καλύτερα να το κάνει Κωφός/ή νοηματιστής/τρια της ομάδας. Δεν αποθηκεύεται βίντεο, μόνο σημεία των χεριών.</p>
+      <div class="sign-grid" id="signGrid" role="group" aria-label="Λεξιλόγιο"></div>
+      <div class="row"><input id="signNew" class="txt" placeholder="Νέο νόημα (π.χ. ΜΗΤΕΡΑ)" style="max-width:16rem"><button type="button" class="btn" id="signAdd">+ Πρόσθεσε</button></div>
+      <div class="row"><button type="button" class="btn" id="signExport">⬇ Εξαγωγή για την ομάδα</button><button type="button" class="btn" id="signImport">⬆ Εισαγωγή</button><input type="file" id="signImportFile" accept=".json" hidden></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="micDlg" class="micdlg" aria-labelledby="micDlgTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 id="micDlgTitle">Έλεγχος μικροφώνου</h2><button type="button" class="btn" id="micDlgClose">Κλείσιμο</button></div>
+    <p class="note" id="micInfo"></p>
+    <ol class="note" style="margin:0;padding-inline-start:1.2rem">
+      <li>Διάλεξε πού βρίσκεται αυτός που μιλάει.</li>
+      <li>Πάτα «Ξεκίνα τεστ» και διάβασε δυνατά τις 3 προτάσεις, με φυσική φωνή.</li>
+      <li>Πάτα «Τέλος». Κάνε το ίδιο σε 2–3 συνθήκες και στείλε το αρχείο στην ομάδα.</li>
+    </ol>
+    <label for="micSit">Συνθήκη</label>
+    <select id="micSit" class="txt"><option>Κοντά (30 εκ.)</option><option>1 μέτρο</option><option>2 μέτρα, άλλη άκρη τραπεζιού</option><option>Με θόρυβο (καφετέρια/μουσική)</option><option>Με ακουστικά-μικρόφωνο</option><option>Μεγάλη αίθουσα</option></select>
+    <ol class="mic-ref" id="micRef"></ol>
+    <div class="mic-live" aria-live="polite"><span class="lbl">Ακούω:</span> <span id="micHeard">—</span></div>
+    <div class="row"><button type="button" class="btn primary" id="micTest">▶ Ξεκίνα τεστ</button><button type="button" class="btn" id="micEnd" disabled>■ Τέλος</button></div>
+    <p class="status" id="micResult" role="status"></p>
+    <div id="micRuns"></div>
+    <div id="micBoostRow" hidden>
+      <label for="micBoost">Βελτιωμένος ήχος (μόνο υπολογιστής, Chrome/Edge)</label>
+      <select id="micBoost" class="txt"><option value="0">Όχι (ο ήχος όπως τον δίνει ο browser)</option><option value="1.5">Ναι, ενίσχυση ×1,5</option><option value="2">Ναι, ενίσχυση ×2</option><option value="3">Ναι, ενίσχυση ×3 (μακρινές φωνές)</option></select>
+      <p class="note">Κόβει χαμηλές βουές (κλιματιστικό) και δυναμώνει τις μακρινές φωνές. Κάνε το τεστ με και χωρίς, για να δεις ποιο είναι καλύτερο.</p>
+    </div>
+    <div class="row"><button type="button" class="btn" id="micExport">⬇ Αρχείο για την ομάδα (.json)</button><button type="button" class="btn" id="micRecord">● Ηχογράφηση δείγματος 10″</button></div>
+    <p class="note">Η ηχογράφηση δείγματος κατεβαίνει μόνο σε αυτή τη συσκευή. Κάν' την μόνο με τη συναίνεση όσων ακούγονται.</p>
+  </div>
+</dialog>
+
+<dialog id="noiseDlg" aria-labelledby="noiseDlgTitle">
+  <div class="dlg">
+    <h2 id="noiseDlgTitle">Θόρυβος γύρω σου</h2>
+    <p class="noise-big" id="noiseBig">—</p>
+    <p class="note" id="noiseNums"></p>
+    <ul id="noiseTips" class="noise-tips"></ul>
+    <p class="note">Η μέτρηση είναι κατά προσέγγιση: κάθε κινητό έχει διαφορετικό μικρόφωνο.</p>
+    <div class="row"><button type="button" class="btn" id="noiseAgain">Μέτρησε ξανά</button><button type="button" class="btn" id="openMicTest">🎙 Έλεγχος μικροφώνου</button><button type="button" class="btn primary" id="noiseClose">Κλείσιμο</button></div>
+  </div>
+</dialog>
+
+<dialog id="lecDlg" class="lecdlg" aria-labelledby="lecDlgTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 id="lecDlgTitle">Σημειώσεις διάλεξης</h2><button type="button" class="btn" id="lecDlgClose">Κλείσιμο</button></div>
+    <p class="note" id="lecStats"></p>
+    <h3 class="lbl">Κατέβασε σε μορφή για…</h3>
+    <div class="lec-formats">
+      <button type="button" class="btn" data-fmt="html"><b>Προσβάσιμη σελίδα (.html)</b><small>Μεγάλα γράμματα, υψηλή αντίθεση, αραιό κείμενο, ανάγνωση φωναχτά. Για χαμηλή όραση, δυσλεξία, τυφλούς με screen reader.</small></button>
+      <button type="button" class="btn" data-fmt="easy"><b>Εύκολη ανάγνωση (.txt)</b><small>Τα σημαντικά, οι όροι και σύντομες προτάσεις. Για μαθησιακές δυσκολίες ή γρήγορη επανάληψη.</small></button>
+      <button type="button" class="btn" data-fmt="txt"><b>Πλήρες κείμενο (.txt)</b><small>Όλη η απομαγνητοφώνηση με χρόνους.</small></button>
+      <button type="button" class="btn" data-fmt="vtt"><b>Υπότιτλοι (.vtt)</b><small>Αν η διάλεξη έχει και βίντεο, για να μπουν υπότιτλοι.</small></button>
+    </div>
+    <div class="row"><button type="button" class="btn" id="lecRead">🔊 Διάβασε τα σημαντικά</button><button type="button" class="btn" id="lecCopy">Αντιγραφή κειμένου</button><button type="button" class="btn danger" id="lecDelete">Σβήσε τη διάλεξη</button></div>
+    <p class="note">Η περίληψη «Εύκολη ανάγνωση» είναι απλή και αυτόματη, όχι AI. Braille και περίληψη με AI: στο roadmap.</p>
+    <p class="status" id="lecStatus" role="status"></p>
+  </div>
+</dialog>
+
+<button class="raise" id="raise" aria-label="Κλείσε την κάρτα «Θέλω να μιλήσω»">
+  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-7.5V3.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V15l1.5-2a1.5 1.5 0 0 1 2.4 1.8L17 21H10a4 4 0 0 1-4-4v-5a1.5 1.5 0 0 1 2-1.4"/></svg>
+  <b>Θέλω να πω κάτι</b><small>Δείξε την οθόνη στην παρέα · πάτα για να κλείσει</small></span>
+</button>
+
+<dialog id="summary" aria-labelledby="sumTitle">
+  <div class="dlg">
+    <h2 id="sumTitle">Τι είπαν (τελευταία 2 λεπτά)</h2>
+    <div id="sumBody"></div>
+    <p class="note">Απλή περίληψη χωρίς AI. Στην επόμενη έκδοση τη γράφει ένα μοντέλο γλώσσας.</p>
+    <div class="row"><button class="btn primary" id="sumSign">Δείξ' το σε νοήματα</button><button class="btn" id="sumClose">Κλείσιμο</button></div>
+  </div>
+</dialog>
+
+<dialog id="avatarEd" class="side" aria-labelledby="avTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between"><h2 id="avTitle">Το avatar μου</h2><button class="btn" id="avClose">Έτοιμο</button></div>
+    <div class="optrow" role="group" aria-label="Είδος avatar" id="avKind">
+      <button type="button" class="chip" data-kind="toon">Κλασικό</button>
+      <button type="button" class="chip" data-kind="vrm">Δικό μου 3D (VRM)</button>
+    </div>
+    <div class="optrow" id="vrmPick" role="group" aria-label="Μοντέλο 3D" hidden></div>
+    <div id="vrmBox" hidden>
+      <p class="note" id="vrmInfo">Φόρτωσε ένα αρχείο .vrm (π.χ. από το VRoid Studio). Μένει μόνο σε αυτή τη συσκευή.</p>
+      <div class="row"><button type="button" class="btn primary" id="vrmLoad">Επίλεξε αρχείο .vrm</button><input type="file" id="vrmFile" accept=".vrm,.glb" hidden></div>
+      <progress id="vrmProg" max="1" value="0" hidden></progress>
+      <p class="status" id="vrmStatus" role="status"></p>
+    </div>
+    <div class="tabs" role="tablist" id="avTabs" aria-label="Κατηγορίες"></div>
+    <div id="avBody"></div>
+    <p class="warn" id="avWarn" hidden>Τα χέρια ξεχωρίζουν λιγότερο πάνω σε αυτό το χρώμα ρούχου. Για καλύτερη ανάγνωση των νοημάτων προτίμησε σκούρο ή έντονο χρώμα.</p>
+    <div class="row"><button class="btn" id="avRandom">Τυχαίο</button><button class="btn" id="avReset">Επαναφορά</button></div>
+  </div>
+</dialog>
+
+<dialog id="voices" aria-labelledby="vTitle">
+  <div class="dlg">
+    <h2 id="vTitle">Ποιος μιλάει; Αναγνώριση φωνής</h2>
+    <p class="note">Κάθε άτομο της παρέας διαβάζει δυνατά μια πρόταση για 8 δευτερόλεπτα. Μετά η εφαρμογή βάζει μόνη της το όνομα σε ό,τι λέει. Οι φωνές μένουν μόνο σε αυτή τη συσκευή.</p>
+    <div id="vList"></div>
+    <label class="sw"><input type="checkbox" id="vAuto">Αυτόματη αναγνώριση ομιλητή</label>
+    <fieldset><legend>Μοντέλο AI (WavLM)</legend>
+      <p class="note">Πιο ακριβές. Κατεβαίνει μία φορά (περίπου 100 MB) και μετά τρέχει στη συσκευή. Χωρίς αυτό χρησιμοποιείται γρήγορο «αποτύπωμα» φωνής, που ξεχωρίζει καλά 2 με 4 διαφορετικές φωνές. Αν το όνομα βγει λάθος, πάτα πάνω του για να το διορθώσεις· η εφαρμογή μαθαίνει από τη διόρθωση.</p>
+      <div class="row"><button class="btn" id="vLoad">Φόρτωσε το μοντέλο AI</button><span class="note" id="vAiState">Δεν έχει φορτωθεί</span></div>
+      <progress id="vProg" max="1" value="0" hidden></progress>
+    </fieldset>
+    <p class="status" id="vStatus" role="status"></p>
+    <div class="row"><button class="btn primary" id="vClose">Κλείσιμο</button></div>
+  </div>
+</dialog>
+
+<dialog id="importer" aria-labelledby="iTitle">
+  <form class="dlg" id="iForm">
+    <h2 id="iTitle">Νέο νόημα από βίντεο</h2>
+    <p class="note">Χρησιμοποίησε βίντεο από φυσικό νοηματιστή ΕΝΓ ή υλικό που έχεις άδεια να χρησιμοποιήσεις. Η ανάλυση γίνεται στη συσκευή και το βίντεο δεν ανεβαίνει πουθενά.</p>
+    <p class="note" id="dbInfo" role="status"></p>
+    <label>Λέξη / gloss <input id="iGloss" required class="tin" placeholder="π.χ. ΦΙΛΟΣ"></label>
+    <label>Ελληνικές λέξεις που αντιστοιχούν (με κόμμα) <input id="iWords" class="tin" placeholder="φίλος, φίλη, φίλε"></label>
+    <label>Πηγή <input id="iSource" class="tin" placeholder="π.χ. καταγραφή με Κ.Μ., κωφό νοηματιστή"></label>
+    <label class="sw"><input type="checkbox" id="iValid">Επικυρώθηκε από φυσικό νοηματιστή ΕΝΓ</label>
+    <label>Βίντεο <input type="file" id="iFile" accept="video/*" required></label>
+    <label class="sw"><input type="checkbox" id="iMirror">Το βίντεο είναι καθρεφτισμένο (selfie)</label>
+    <label class="sw"><input type="checkbox" id="iLeft">Ο νοηματιστής είναι αριστερόχειρας</label>
+    <progress id="iProg" max="1" value="0" hidden></progress>
+    <p class="status" id="iStatus" role="status"></p>
+    <div class="row"><button class="btn primary" type="submit" id="iGo">Ανάλυση</button><button class="btn" type="button" id="iPreview" disabled>Δες το</button><button class="btn" type="button" id="iSave" disabled>Αποθήκευση</button><button class="btn" type="button" id="iClose">Κλείσιμο</button></div>
+    <details><summary>Μαζική εισαγωγή από GSL / GSLW (dataset)</summary>
+      <div style="display:grid;gap:.6rem;margin-top:.5rem">
+        <p class="note">1) Κατέβασε το <a href="https://zenodo.org/records/8047231">GSLW από το Zenodo</a> και αποσυμπίεσέ το (περίπου 23 GB). 2) Διάλεξε εδώ τον φάκελο. Δουλεύει και με το GSL, όπου κάθε βίντεο είναι φάκελος με εικόνες (καρέ). Βίντεο με ένα νόημα γίνονται νοήματα· βίντεο με ολόκληρη πρόταση γίνονται «φράσεις» που παίζουν όταν ειπωθεί η ίδια πρόταση.</p>
+        <label class="btn">Διάλεξε φάκελο GSLW<input type="file" id="gFolder" webkitdirectory multiple class="sr"></label>
+        <label>Πόσα βίντεο να αναλυθούν <input id="gMax" type="number" min="1" max="2000" value="40" class="tin"></label>
+        <label>Μόνο όσα περιέχουν τη λέξη (gloss ή πρόταση, προαιρετικό) <input id="gFilter" class="tin" placeholder="π.χ. ΓΕΙΑ"></label>
+        <div class="row"><button class="btn primary" type="button" id="gGo" disabled>Ξεκίνα</button><button class="btn" type="button" id="gStop" disabled>Σταμάτα</button></div>
+        <progress id="gProg" max="1" value="0" hidden></progress>
+        <p class="status" id="gStatus" role="status"></p>
+      </div>
+    </details>
+    <details><summary>Εξαγωγή / εισαγωγή λεξικού (JSON)</summary>
+      <p class="note" style="margin:.5rem 0 0">Για να έρχεται το λεξικό ενσωματωμένο: κατέβασε το πακέτο και βάλ' το ως <code>pack/enl-pack.json</code> δίπλα στο <code>index.html</code>. Όποιος ανοίξει την εφαρμογή το έχει έτοιμο.</p>
+      <div class="row" style="margin-top:.5rem"><button class="btn primary" type="button" id="iDownload">⬇ Λήψη πακέτου για την εφαρμογή</button><button class="btn" type="button" id="iCopy">Αντιγραφή JSON</button><label class="btn">Εισαγωγή αρχείου<input type="file" id="iJson" accept="application/json" class="sr"></label></div>
+    </details>
+  </form>
+</dialog>
+
+<dialog id="credits" aria-labelledby="crTitle">
+  <div class="dlg">
+    <h2 id="crTitle">Πηγές, ευχαριστίες και άδειες</h2>
+    <h3 style="margin:0;font-size:1rem">Νοηματική</h3>
+    <ul class="note" style="font-size:.9rem;margin:0;padding-inline-start:1.2em;display:grid;gap:.4rem">
+      <li><b>GSL: Greek Sign Language dataset.</b> Adaloglou et al., ΕΚΕΤΑ/ΙΠΤΗΛ. Άδεια <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://zenodo.org/records/3941811">zenodo.org/records/3941811</a>. Αλλαγές: η κίνηση μεταφέρθηκε στο avatar με MediaPipe· τα βίντεο δεν αναδιανέμονται.</li>
+      <li><b>GSLW: Greek Sign Language in the Wild.</b> Visual Computing Lab, Ινστιτούτο Τεχνολογιών Πληροφορικής και Επικοινωνιών (ΕΚΕΤΑ), Πανεπιστήμιο Πατρών, Κέντρο Ελληνικής Νοηματικής Γλώσσας (ΚΕΝΓ), MLS Innovation. Άδεια <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://zenodo.org/records/8047231">zenodo.org/records/8047231</a>. Αλλαγές: η κίνηση από τα βίντεο μεταφέρθηκε στο avatar με MediaPipe· τα βίντεο δεν αναδιανέμονται. Βιβλιογραφία: Adaloglou et al., «A Comprehensive Study on Deep Learning-based Methods for Sign Language Recognition», IEEE Transactions on Multimedia, 2021.</li>
+      <li>Τα νοήματα με την ένδειξη «δείγμα» είναι ενδεικτικά του πρωτοτύπου και <b>δεν</b> είναι επικυρωμένη ΕΝΓ.</li>
+      <li>Κάθε νόημα που προσθέτεις από βίντεο κρατά τη δική του πηγή (φαίνεται στο «Μάθε μου»).</li>
+    </ul>
+    <h3 style="margin:0;font-size:1rem">Γραμματική ΕΝΓ που εφαρμόζει ο μεταφραστής</h3>
+    <p class="note" style="font-size:.85rem;margin:0">✓ = τεκμηριωμένο για την ΕΝΓ σε επιστημονική δημοσίευση · ~ = συνηθισμένο σε πολλές νοηματικές γλώσσες, δεν έχει επιβεβαιωθεί ακόμα για την ΕΝΓ.</p>
+    <ul class="note" id="crGrammar" style="font-size:.85rem;margin:0;padding-inline-start:1.2em;display:grid;gap:.35rem"></ul>
+    <div id="crAvatar" hidden><h3 style="margin:0 0 .3rem;font-size:1rem">Avatar</h3><p class="note" id="crAvatarText" style="font-size:.9rem;margin:0"></p></div>
+    <h3 style="margin:0;font-size:1rem">Λογισμικό</h3>
+    <ul class="note" style="font-size:.9rem;margin:0;padding-inline-start:1.2em;display:grid;gap:.3rem">
+      <li>three.js (MIT) · three-vrm, pixiv (MIT)</li>
+      <li>Ρεαλιστικά avatar: Microsoft Rocketbox Avatar Library (MIT) · Gonzalez-Franco κ.ά., Frontiers in Virtual Reality 2020</li>
+      <li>MediaPipe Holistic, Google (Apache-2.0)</li>
+      <li>Φωνή: Piper «el_GR-rapunzelina-low» (rhasspy/piper-voices, MIT) · piper-phonemize / espeak-ng σε WebAssembly (diffusionstudio/piper-wasm, MIT· espeak-ng GPL-3.0) · ONNX Runtime Web, Microsoft (MIT)</li>
+      <li>Transformers.js, Hugging Face (Apache-2.0) · μοντέλο WavLM-Base-Plus-SV, Microsoft (δες την άδεια του μοντέλου)</li>
+      <li>Γραμματοσειρά Commissioner (SIL Open Font License)</li>
+      <li>Αναγνώριση και σύνθεση φωνής: οι υπηρεσίες του browser σου</li>
+    </ul>
+    <div class="row"><button class="btn primary" id="crClose">Κλείσιμο</button></div>
+  </div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <form method="dialog" id="setForm">
+    <h2 id="setTitle">Ρυθμίσεις</h2>
+    <fieldset><legend>Τι με βοηθάει</legend>
+      <p class="note">Διάλεξε όσα ισχύουν. Συνδυάζονται, π.χ. Κωφός + δυσχρωματοψία + ΔΕΠΥ.</p>
+      <div class="needs" role="group" aria-label="Τι με βοηθάει"></div>
+    </fieldset>
+    <button type="button" class="btn primary" id="goLearn" style="width:100%;margin-bottom:.75rem">🤟 Μάθε νοήματα</button>
+    <fieldset><legend>Εμφάνιση</legend>
+      <div class="opt" role="radiogroup" aria-label="Θέμα">
+        <label><input type="radio" name="theme" value="system">Σύστημα</label>
+        <label><input type="radio" name="theme" value="light">Φωτεινό</label>
+        <label><input type="radio" name="theme" value="dark">Σκοτεινό</label>
+        <label><input type="radio" name="theme" value="contrast">Υψηλή αντίθεση</label>
+      </div>
+      <label for="textSize">Μέγεθος κειμένου <output id="textSizeOut"></output></label>
+      <input type="range" id="textSize" name="textSize" min="16" max="30" step="2">
+      <label class="sw"><input type="checkbox" name="spacing">Αραιότερο κείμενο (πιο εύκολη ανάγνωση)</label>
+      <div class="opt" role="radiogroup" aria-label="Κίνηση διεπαφής">
+        <label><input type="radio" name="motion" value="system">Κίνηση: όπως το σύστημα</label>
+        <label><input type="radio" name="motion" value="off">Λιγότερη κίνηση</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Avatar</legend>
+      <label for="speed">Ταχύτητα νοημάτων <output id="speedOut"></output></label>
+      <input type="range" id="speed" name="speed" min="0.5" max="1.6" step="0.1">
+      <div class="opt" role="radiogroup" aria-label="Κυρίαρχο χέρι">
+        <label><input type="radio" name="hand" value="R">Δεξιόχειρας</label>
+        <label><input type="radio" name="hand" value="L">Αριστερόχειρας</label>
+      </div>
+      <button type="button" class="btn" id="settingsAvatar">Άλλαξε την εμφάνιση του avatar</button>
+    </fieldset>
+    <fieldset><legend>Προβολή</legend>
+      <div class="opt" role="radiogroup" aria-label="Προβολή">
+        <label><input type="radio" name="view" value="captions">Υπότιτλοι</label>
+        <label><input type="radio" name="view" value="both">Και τα δύο</label>
+        <label><input type="radio" name="view" value="signs">Νοήματα</label>
+      </div>
+      <button type="button" class="btn" style="margin-top:.4rem" id="miniToggle" aria-pressed="true" title="Μικρό avatar στη γωνία">Μικρό avatar</button>
+      <label for="capScale">Μέγεθος υποτίτλων <output id="capScaleOut"></output></label>
+      <input type="range" id="capScale" name="capScale" min="1" max="2.2" step="0.1">
+    </fieldset>
+    <fieldset><legend>Φωνή (όταν απαντάει ο Κωφός)</legend>
+      <div class="opt" role="radiogroup" aria-label="Ποια φωνή μιλάει">
+        <label><input type="radio" name="voiceEngine" value="auto">Αυτόματα</label>
+        <label><input type="radio" name="voiceEngine" value="neural">Φυσική ελληνική φωνή (AI)</label>
+        <label><input type="radio" name="voiceEngine" value="device">Η φωνή του κινητού</label>
+      </div>
+      <button type="button" class="btn" id="neuralTry">🔊 Κατέβασε και δοκίμασε τη φυσική φωνή</button>
+      <p class="note" id="neuralStatus" role="status">Μοντέλο Piper «rapunzelina» (άδεια MIT), τρέχει μέσα στο κινητό, χωρίς server. Κατεβαίνει μία φορά (περίπου 63 MB) και μετά δουλεύει και χωρίς internet. «Αυτόματα» = η φωνή του κινητού, ή η φυσική φωνή αν το κινητό δεν έχει ελληνικά.</p>
+    </fieldset>
+    <fieldset><legend>Μικρόφωνο</legend>
+      <button type="button" class="btn" id="settingsMicTest">🎙 Έλεγχος μικροφώνου</button>
+      <p class="note">Τεστ με 3 προτάσεις που μετράει πόσες λέξεις πιάνει σωστά, και αρχείο για την ομάδα ανάπτυξης.</p>
+    </fieldset>
+    <fieldset id="installSet"><legend>Εφαρμογή στο κινητό</legend>
+      <button type="button" class="btn primary" id="installBtn" hidden>📲 Εγκατάσταση στην αρχική οθόνη</button>
+      <p class="note" id="installNote">Android (Chrome): μενού ⋮ → «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη». iPhone (Safari): Κοινοποίηση → «Προσθήκη σε Αφετηρία». Η εφαρμογή ανοίγει και χωρίς internet· η αναγνώριση φωνής θέλει σύνδεση.</p>
+    </fieldset>
+    <fieldset><legend>Σύσταση</legend>
+      <label for="introName">Το όνομά μου (προαιρετικό)</label><input id="introName" name="introName" class="txt" autocomplete="given-name">
+      <div class="opt" role="radiogroup" aria-label="Πώς να γράφει η κάρτα">
+        <label><input type="radio" name="introWho" value="f">Κωφή</label><label><input type="radio" name="introWho" value="m">Κωφός</label><label><input type="radio" name="introWho" value="hoh">Βαρήκοος/η</label><label><input type="radio" name="introWho" value="mute">Δεν μιλάω</label>
+      </div>
+      <label for="introExtra">Κάτι ακόμα που θέλω να ξέρουν (προαιρετικό)</label><textarea id="introExtra" name="introExtra" rows="2" class="txt" placeholder="π.χ. Διαβάζω και χείλη, αλλά όχι από μακριά."></textarea>
+      <label class="sw"><input type="checkbox" name="introOnStart">Πρότεινε τη σύσταση όταν ανοίγω το μικρόφωνο</label>
+      <label class="sw"><input type="checkbox" name="nameAlert">Ειδοποίηση «Σε λένε!» όταν κάποιος λέει το όνομά μου</label>
+      <label for="nicknames">Πώς αλλιώς με φωνάζουν (χωρισμένα με κόμμα)</label><input id="nicknames" name="nicknames" class="txt" placeholder="π.χ. Ρούντι, Ρου">
+      <p class="note">Η ειδοποίηση δονεί το κινητό και αναβοσβήνει την οθόνη. Ξένα ονόματα η αναγνώριση φωνής μπορεί να τα γράψει αλλιώς: πρόσθεσε κι εκείνες τις μορφές.</p>
+    </fieldset>
+    <fieldset><legend>Μετάφραση</legend>
+      <div class="opt" role="radiogroup" aria-label="Τρόπος μετάφρασης">
+        <label><input type="radio" name="mode" value="instant">Άμεσα (λέξη-λέξη)</label>
+        <label><input type="radio" name="mode" value="sentence">Ανά πρόταση (σειρά ΕΝΓ)</label>
+      </div>
+      <p class="note">«Ανά πρόταση» περιμένει το τέλος της φράσης και βάζει χρόνο μπροστά και ερώτηση στο τέλος. Οι κανόνες είναι υποθέσεις που θέλουν επικύρωση από γλωσσολόγους ΕΝΓ.</p>
+      <label class="sw"><input type="checkbox" name="gloss">Δείξε τη σειρά νοημάτων</label>
+      <label class="sw"><input type="checkbox" name="showClip">Δείξε το αρχικό βίντεο του νοηματιστή δίπλα στο avatar (όταν υπάρχει)</label>
+      <label class="sw"><input type="checkbox" name="validOnly">Μόνο επικυρωμένη ΕΝΓ (από το dataset): λέξεις χωρίς νόημα γίνονται δακτυλικό αλφάβητο</label>
+    </fieldset>
+    <fieldset><legend>Ειδοποιήσεις</legend>
+      <label class="sw"><input type="checkbox" name="flash">Οπτικό σήμα όταν κάποιος αρχίζει να μιλάει</label>
+      <label class="sw"><input type="checkbox" name="vibrate">Δόνηση (σε κινητά)</label>
+      <label class="sw"><input type="checkbox" name="speakRaise">Το «Θέλω να μιλήσω» λέγεται και φωναχτά</label>
+    </fieldset>
+    <p class="note">Ιδιωτικότητα: στο Chrome η αναγνώριση φωνής γίνεται στους διακομιστές της Google. Στόχος της επόμενης έκδοσης είναι αναγνώριση πάνω στη συσκευή (Whisper).</p>
+    <div class="row"><button class="btn primary" value="ok">Έτοιμο</button><button type="button" class="btn" id="openCredits">Πηγές και άδειες</button></div>
+  </form>
+</dialog>
+
+<script>/*__APP__*/</script>
+</body>
+</html>
