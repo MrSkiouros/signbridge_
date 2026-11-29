@@ -1374,16 +1374,35 @@ rd.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(do
   const gStatus = $('#gStatus');
   $('#gFolder').addEventListener('change', async (e) => {
     const files = [...e.target.files];
+    $('#gGo').disabled = true;
     // annotation files: GSLW.csv, or the train/dev/test lists of GSL (csv or txt)
     const notes = files.filter((f) => /\.(csv|txt|tsv)$/i.test(f.name) && f.size < 30e6 && !/readme|licen/i.test(f.name));
-    if (!notes.length) { gStatus.textContent = 'Δεν βρέθηκε αρχείο με τις λέξεις (CSV ή TXT) στον φάκελο.'; return; }
+    const videos = files.filter((f) => /\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(f.name)).length;
+    const images = files.filter((f) => /\.(jpe?g|png|bmp|webp)$/i.test(f.name)).length;
+    const parts = files.filter((f) => /\.(z\d\d|zip|7z|rar)$/i.test(f.name)).length;
+    // say exactly what is missing (GSLW is a 23 GB archive split into 22 parts)
+    if (!files.length) { gStatus.textContent = 'Ο φάκελος είναι άδειος.'; return; }
+    if (!notes.length) {
+      gStatus.textContent = parts && !videos && !images
+        ? `Ο φάκελος έχει ${parts} συμπιεσμένα κομμάτια (.z01, .zip…), όχι βίντεο. Πρώτα αποσυμπίεσέ τα: το GSLW θέλει και τα 22 κομμάτια (gslw.z01 έως gslw.z21 και gslw.zip, 23 GB) στον ίδιο φάκελο. Άνοιξε το gslw.zip με 7-Zip ή WinRAR και μετά διάλεξε εδώ τον φάκελο που θα βγει.`
+        : videos || images
+          ? `Βρέθηκαν ${videos || images} ${videos ? 'βίντεο' : 'εικόνες'}, αλλά όχι το αρχείο με τις λέξεις (GSLW.csv). Χωρίς αυτό δεν ξέρουμε ποιο νόημα δείχνει κάθε βίντεο. Συνήθως λείπει όταν δεν αποσυμπιέστηκαν όλα τα κομμάτια του GSLW (χρειάζονται και τα 22, 23 GB).`
+          : 'Δεν βρέθηκαν ούτε βίντεο ούτε το αρχείο με τις λέξεις (GSLW.csv). Διάλεξε τον φάκελο που βγήκε από την αποσυμπίεση.';
+      return;
+    }
     try {
       gRows = [];
       for (const f of notes) { try { gRows.push(...parseCsv(await f.text())); } catch {} }
       gFind = indexFiles(files);
       const found = gRows.filter((r) => gFind(r.path)).length;
       const asFrames = gRows.filter((r) => Array.isArray(gFind(r.path))).length;
-      gStatus.textContent = `Βρέθηκαν ${gRows.length} γραμμές σε ${notes.length} αρχεία, ${found} με βίντεο στον φάκελο${asFrames ? ` (${asFrames} ως φάκελοι με καρέ)` : ''}.`;
+      let msg = `Βρέθηκαν ${gRows.length} γραμμές σε ${notes.length} αρχεία, ${found} με βίντεο στον φάκελο${asFrames ? ` (${asFrames} ως φάκελοι με καρέ)` : ''}.`;
+      if (!gRows.length) msg = 'Το αρχείο με τις λέξεις βρέθηκε, αλλά δεν διαβάζεται (άγνωστη μορφή). Γράψε μας τις 2 πρώτες γραμμές του.';
+      else if (!found && !videos && !images) msg += ' Δεν υπάρχουν βίντεο στον φάκελο: μάλλον δεν αποσυμπιέστηκαν όλα τα κομμάτια του GSLW (χρειάζονται και τα 22, 23 GB).';
+      else if (!found) msg += ` Υπάρχουν ${videos || images} αρχεία βίντεο/εικόνων, αλλά τα ονόματά τους δεν ταιριάζουν με το αρχείο λέξεων. Διάλεξε τον πάνω φάκελο, αυτόν που έχει και το GSLW.csv.`;
+      else if (found < gRows.length) msg += ' Τα υπόλοιπα βίντεο λείπουν (μάλλον μερική αποσυμπίεση), αλλά μπορείς να ξεκινήσεις με όσα βρέθηκαν: πάτα «Ξεκίνα».';
+      else msg += ' Πάτα «Ξεκίνα».';
+      gStatus.textContent = msg;
       $('#gGo').disabled = found === 0;
     } catch (err) { gStatus.textContent = err.message; }
   });
